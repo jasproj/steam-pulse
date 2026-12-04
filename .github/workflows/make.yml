@@ -59,6 +59,11 @@ jobs:
           ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
         run: |
           if [ -n "$ELEVENLABS_API_KEY" ]; then python make.py --auto; else echo "no ElevenLabs key: silent voice"; python make.py --auto --fake-voice; fi
+      - name: upload to YouTube (private, review mode)
+        if: hashFiles('out/LATEST') != '' && hashFiles('yt_token.enc') != ''
+        env:
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+        run: python yt/upload.py "$(cat out/LATEST)"
       - uses: actions/upload-artifact@v4
         if: hashFiles('out/LATEST') != ''
         with:
@@ -68,7 +73,7 @@ jobs:
       - name: commit state
         run: |
           git config user.name "steam-pulse-bot"; git config user.email "steam-pulse-bot@users.noreply.github.com"
-          git add -f posted.json usage.json names.json 2>/dev/null || true
+          git add -f posted.json usage.json names.json uploads.json 2>/dev/null || true
           git diff --cached --quiet && exit 0
           git commit -m "make: $(date -u +%F) state"
           for i in 1 2 3; do git pull --rebase -q && git push -q && break; sleep 5; done

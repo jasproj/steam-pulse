@@ -23,3 +23,8 @@ No SteamDB scraping. No API key required.
 - **line**: crash/surge chart · **ghost**: giant counter falling peak→now · **h2h**: "X just passed Y" · **race**: top games by daily peak.
 - Never the same format two posts in a row; every format at least once per 7 posts; no game repeated within 3 posts.
 - Palettes rotate daily (`render/formats.py`). Captions are placed per layout.
+
+## YouTube (Steam Pulse, @steampulsehq)
+- Google Cloud project `steam-pulse-yt` (jasondudney@), OAuth client "TVs and Limited Input", app In production.
+- Sign-in: push a change to `auth/REQUEST` → code appears in `auth/CODE` → enter it at google.com/device as jasondudney@, pick Steam Pulse. Refresh token saved encrypted in `yt_token.enc` (key = `YT_CLIENT_SECRET`).
+- `make.yml` uploads each day's Short as **private** for review (`yt/upload.py`), logged in `uploads.json`.

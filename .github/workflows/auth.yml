@@ -1,0 +1,25 @@
+name: yt-auth
+# One-time YouTube sign-in (device flow). Push a change to auth/REQUEST, then enter the code
+# shown in this run's log at google.com/device as jasondudney@ and pick the Steam Pulse channel.
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["auth/REQUEST"]
+permissions:
+  contents: write
+jobs:
+  auth:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: device sign-in
+        env:
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+        run: python yt/auth_device.py
+      - name: commit encrypted token
+        run: |
+          git config user.name "steam-pulse-bot"; git config user.email "steam-pulse-bot@users.noreply.github.com"
+          git add yt_token.enc && git commit -m "yt: refresh token (encrypted)" && \
+          for i in 1 2 3; do git pull --rebase -q && git push -q && break; sleep 5; done
