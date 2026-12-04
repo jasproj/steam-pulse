@@ -18,7 +18,7 @@ import matplotlib.dates as mdates  # noqa: E402
 import matplotlib.pyplot as plt  # noqa: E402
 from matplotlib import animation  # noqa: E402
 
-from chart import DPI, FPS, H, W, fmt, game_name, load_series  # noqa: E402
+from chart import DPI, FPS, H, W, fmt, game_name, load_series, outline  # noqa: E402
 
 PALETTES = [  # bg, fg, muted, a, b, grid
     ("#0d1117", "#f0f6fc", "#8b949e", "#58a6ff", "#ff6b6b", "#21262d"),
@@ -39,6 +39,7 @@ def _fig(pal):
 
 
 def _save(fig, update, frames, out):
+    outline(fig)
     os.makedirs(os.path.dirname(out) or ".", exist_ok=True)
     animation.FuncAnimation(fig, update, frames=frames, blit=False).save(
         out, dpi=DPI, writer=animation.FFMpegWriter(

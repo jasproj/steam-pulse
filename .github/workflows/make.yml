@@ -84,9 +84,10 @@ jobs:
       - name: render sample
         env:
           ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
+          FOOTAGE_MAP: "100:1172470,101:2694490,103:730,107:578080,102:570"
         run: |
           T=$(mktemp -d); cp -r make.py render script voice "$T"/; python tests/make_demo_data.py "$T"
-          cd "$T"; python make.py --auto --days 10; python make.py --auto --days 10
+          cd "$T"; for i in 1 2 3; do python make.py --auto --days 10; done
           mkdir -p /tmp/pv; for d in out/*/; do n=$(basename "$d"); cp "$d/final.mp4" "/tmp/pv/$n.mp4"; done; ls /tmp/pv
       - name: push preview
         run: |

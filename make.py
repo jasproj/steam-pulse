@@ -16,7 +16,9 @@ for d in ("render", "script", "voice"):
 from chart import render  # noqa: E402
 from story import build, build_plan, facts  # noqa: E402
 from pick import pick, record  # noqa: E402
-from formats import render_ghost, render_h2h, render_race  # noqa: E402
+from formats import palette, render_ghost, render_h2h, render_race  # noqa: E402
+from chart import BG as LINE_BG  # noqa: E402
+from footage import clip, clips_concat  # noqa: E402
 from tts import voice  # noqa: E402
 
 PAGE = 3  # words per caption page
@@ -71,12 +73,25 @@ def main():
     else:
         render_race(ids, a.days, s["card"], v, dur)
     write_ass(words, f"{out}/caps.ass", CAP_Y[plan["format"]])
-    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", f"{out}/chart.mp4", "-i", f"{out}/vo.mp3",
-                    "-vf", f"ass={out}/caps.ass", "-c:v", "libx264", "-preset", "veryfast", "-crf", "20",
-                    "-pix_fmt", "yuv420p", "-af", "apad", "-c:a", "aac", "-b:a", "160k", "-t", f"{dur:.2f}", f"{out}/final.mp4"],
-                   check=True)
+    # Gameplay background: official Steam trailer(s) behind the chart (chart bg keyed out).
+    fmap = dict(x.split(":") for x in os.environ.get("FOOTAGE_MAP", "").split(",") if ":" in x)  # samples only
+    src = [int(fmap.get(str(a), a)) for a in ids]
+    bg = (LINE_BG if plan["format"] == "line" else palette()[0]).lstrip("#")
+    fp = f"{out}/footage.mp4"
+    fp = (clips_concat(src[:2], dur, fp) if plan["format"] == "h2h" else clip(src[0], dur, fp))
+    enc = ["-c:v", "libx264", "-preset", "veryfast", "-crf", "20", "-pix_fmt", "yuv420p",
+           "-af", "apad", "-c:a", "aac", "-b:a", "160k", "-t", f"{dur:.2f}", f"{out}/final.mp4"]
+    if fp:
+        fc = (f"[1:v]colorkey=0x{bg}:0.12:0.06[ck];[0:v][ck]overlay=0:0:shortest=0[v];"
+              f"[v]ass={out}/caps.ass[o]")
+        cmd = ["ffmpeg", "-y", "-loglevel", "error", "-i", fp, "-i", f"{out}/chart.mp4", "-i", f"{out}/vo.mp3",
+               "-filter_complex", fc, "-map", "[o]", "-map", "2:a", *enc]
+    else:
+        cmd = ["ffmpeg", "-y", "-loglevel", "error", "-i", f"{out}/chart.mp4", "-i", f"{out}/vo.mp3",
+               "-vf", f"ass={out}/caps.ass", *enc]
+    subprocess.run(cmd, check=True)
     with open(f"{out}/meta.json", "w") as f:
-        json.dump({**s, "plan": plan, "duration_s": round(dur, 2), "synthetic_voice": True}, f, indent=1)
+        json.dump({**s, "plan": plan, "duration_s": round(dur, 2), "synthetic_voice": True, "footage": bool(fp)}, f, indent=1)
     if a.auto:
         record(plan)
     with open(os.path.join(ROOT, "out", "LATEST"), "w") as f:

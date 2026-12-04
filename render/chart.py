@@ -22,6 +22,17 @@ matplotlib.use("Agg")
 import matplotlib.dates as mdates  # noqa: E402
 import matplotlib.pyplot as plt  # noqa: E402
 from matplotlib import animation  # noqa: E402
+from matplotlib import patheffects  # noqa: E402
+
+
+def outline(fig):
+    """Black stroke on all text so it reads over gameplay footage."""
+    fx = [patheffects.withStroke(linewidth=5, foreground="black")]
+    for t in fig.texts:
+        t.set_path_effects(fx)
+    for ax in fig.axes:
+        for t in ax.texts + ax.get_xticklabels() + ax.get_yticklabels():
+            t.set_path_effects(fx)
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 NAMES = os.path.join(ROOT, "names.json")
@@ -120,6 +131,7 @@ def render(appid, days, headline, out, png, seconds=SECONDS):
         return line, dot, counter, peak_mark, sub
 
     os.makedirs(os.path.dirname(out) or ".", exist_ok=True)
+    outline(fig)
     anim = animation.FuncAnimation(fig, update, frames=frames, blit=False)
     anim.save(out, writer=animation.FFMpegWriter(fps=FPS, codec="libx264",
               extra_args=["-pix_fmt", "yuv420p", "-preset", "veryfast", "-crf", "20"]), dpi=DPI)
