@@ -7,7 +7,7 @@ import urllib.request
 
 CLIENT_ID = "1087641202717-cvvn34m9igrj5bed261mdb1mo41smfk0.apps.googleusercontent.com"
 CHANNEL_ID = "UC7-vJ0p5NCBoGMBNnS6mftw"  # Steam Pulse, @steampulsehq (Brand Account under jasondudney@)
-SCOPE = "https://www.googleapis.com/auth/youtube"  # device flow allows this scope; includes upload
+SCOPE = "https://www.googleapis.com/auth/youtube https://www.googleapis.com/auth/yt-analytics.readonly"  # upload + watch-time/retention stats
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 TOKEN_ENC = os.path.join(ROOT, "yt_token.enc")
 
