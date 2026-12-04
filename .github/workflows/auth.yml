@@ -5,7 +5,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ["auth/REQUEST"]
+    paths: ["auth/REQUEST", "auth/VERIFY"]
 permissions:
   contents: write
 jobs:
@@ -14,11 +14,18 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
+      - name: verify channel
+        if: contains(github.event.head_commit.message, '[verify]')
+        env:
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+        run: python yt/whoami.py
       - name: device sign-in
+        if: "!contains(github.event.head_commit.message, '[verify]')"
         env:
           YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
         run: python yt/auth_device.py
       - name: commit encrypted token
+        if: "!contains(github.event.head_commit.message, '[verify]')"
         run: |
           git config user.name "steam-pulse-bot"; git config user.email "steam-pulse-bot@users.noreply.github.com"
           git add yt_token.enc && git commit -m "yt: refresh token (encrypted)" && \
