@@ -11,3 +11,9 @@ No SteamDB scraping. No API key required.
 
 ## Render
 `python render/chart.py --appid <id> [--days 14] [--headline "..."] [--png]` → `out/<id>.mp4` (1080x1920, 8s, H.264). Game names cached in `names.json` via the Steam store appdetails endpoint. Layout keeps text clear of the Shorts UI.
+
+## Make a Short
+`python make.py --appid <id> [--days 14] [--fake-voice]` → `out/<id>/final.mp4` + `meta.json` (title, description, facts).
+- `script/story.py`: template scripts (crash / surge / steady). Every number comes from the log; banned-phrase gate blocks causal or intent claims.
+- `voice/tts.py`: ElevenLabs with word timestamps. Needs this channel's own `ELEVENLABS_API_KEY` + `ELEVEN_VOICE_ID`. `--fake-voice` = silent test.
+- Captions: 3-word pages burned in, between the counter and the chart.

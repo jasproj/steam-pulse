@@ -70,7 +70,7 @@ def fmt(n):
     return f"{n/1e6:.1f}M" if n >= 1e6 else f"{n/1e3:.1f}K" if n >= 1e4 else f"{n:,}"
 
 
-def render(appid, days, headline, out, png):
+def render(appid, days, headline, out, png, seconds=SECONDS):
     xs, ys = load_series(appid, days)
     if len(xs) < 2:
         raise SystemExit(f"not enough data for {appid}: {len(xs)} points")
@@ -91,7 +91,7 @@ def render(appid, days, headline, out, png):
     fig.text(0.07, 0.165, "Source: Steam concurrent players (official API), hourly, UTC",
              color=MUTED, fontsize=11)
 
-    ax = fig.add_axes([0.10, 0.22, 0.74, 0.46], facecolor=BG)
+    ax = fig.add_axes([0.10, 0.20, 0.74, 0.40], facecolor=BG)
     ax.set_xlim(xs[0], xs[-1])
     ax.set_ylim(0, peak * 1.12)
     for s in ax.spines.values():
@@ -106,8 +106,8 @@ def render(appid, days, headline, out, png):
     peak_mark = ax.annotate("", xy=(xs[peak_i], peak), xytext=(0, 18), textcoords="offset points",
                             ha="center", color=FG, fontsize=13, weight="bold")
 
-    frames = FPS * SECONDS
-    draw_frames = int(frames * 0.8)  # draw for 80%, hold the end
+    frames = int(FPS * seconds)
+    draw_frames = int(frames * 0.5)  # draw in first half so the counter matches the VO when it states the current number
 
     def update(f):
         n = max(2, min(len(xs), int(len(xs) * min(1, (f + 1) / draw_frames))))
@@ -135,5 +135,6 @@ if __name__ == "__main__":
     p.add_argument("--headline", default="")
     p.add_argument("--out", default="")
     p.add_argument("--png", action="store_true")
+    p.add_argument("--seconds", type=float, default=SECONDS)
     a = p.parse_args()
-    render(a.appid, a.days, a.headline, a.out or f"out/{a.appid}.mp4", a.png)
+    render(a.appid, a.days, a.headline, a.out or f"out/{a.appid}.mp4", a.png, a.seconds)
