@@ -15,5 +15,5 @@ No SteamDB scraping. No API key required.
 ## Make a Short
 `python make.py --appid <id> [--days 14] [--fake-voice]` → `out/<id>/final.mp4` + `meta.json` (title, description, facts).
 - `script/story.py`: template scripts (crash / surge / steady). Every number comes from the log; banned-phrase gate blocks causal or intent claims.
-- `voice/tts.py`: ElevenLabs with word timestamps. Needs this channel's own `ELEVENLABS_API_KEY` + `ELEVEN_VOICE_ID`. `--fake-voice` = silent test.
+- `voice/tts.py`: ElevenLabs with word timestamps. Uses the shared Wander ElevenLabs key (repo secret `ELEVENLABS_API_KEY`), capped at 10K chars/month (`usage.json`), different voice from Wander. `--fake-voice` = silent test.
 - Captions: 3-word pages burned in, between the counter and the chart.

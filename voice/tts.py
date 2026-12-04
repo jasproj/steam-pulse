@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Voice a script with ElevenLabs and return word timings for captions.
 
-Needs ELEVENLABS_API_KEY (this channel's own account) and ELEVEN_VOICE_ID.
+Needs ELEVENLABS_API_KEY (shared Wander account, capped by ELEVEN_MONTHLY_CHAR_CAP). ELEVEN_VOICE_ID optional.
 --fake writes silence with evenly spaced word timings (for pipeline tests).
 
 voice(text, out_mp3) -> list of {"w": word, "s": start_sec, "e": end_sec}
@@ -13,6 +13,22 @@ import subprocess
 import urllib.request
 
 MODEL = os.environ.get("ELEVEN_MODEL", "eleven_multilingual_v2")
+# Shared ElevenLabs account (Wander's). Hard monthly cap so this channel can't starve Wander's Shorts.
+CAP = int(os.environ.get("ELEVEN_MONTHLY_CHAR_CAP", "10000"))
+DEFAULT_VOICE = "pNInz6obpgDQGcFmaJgB"  # "Adam" premade; deliberately NOT Wander's voice (Serena)
+USAGE = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "usage.json")
+
+
+def _check_cap(text):
+    from datetime import datetime, timezone
+    month = datetime.now(timezone.utc).strftime("%Y-%m")
+    u = json.load(open(USAGE)) if os.path.exists(USAGE) else {}
+    used = u.get(month, 0)
+    if used + len(text) > CAP:
+        raise SystemExit(f"ElevenLabs cap: {used}+{len(text)} chars > {CAP} for {month}. Not voicing.")
+    u[month] = used + len(text)
+    with open(USAGE, "w") as f:
+        json.dump(u, f, indent=1, sort_keys=True)
 
 
 def _words_from_chars(chars, starts, ends):
@@ -41,7 +57,8 @@ def voice(text, out_mp3, fake=False):
                         "-t", f"{dur:.2f}", "-q:a", "4", out_mp3], check=True)
         return [{"w": w, "s": i * 0.36, "e": i * 0.36 + 0.32} for i, w in enumerate(toks)]
 
-    key, vid = os.environ["ELEVENLABS_API_KEY"], os.environ["ELEVEN_VOICE_ID"]
+    _check_cap(text)
+    key, vid = os.environ["ELEVENLABS_API_KEY"], os.environ.get("ELEVEN_VOICE_ID") or DEFAULT_VOICE
     body = json.dumps({"text": text, "model_id": MODEL,
                        "voice_settings": {"stability": 0.45, "similarity_boost": 0.75}}).encode()
     req = urllib.request.Request(
