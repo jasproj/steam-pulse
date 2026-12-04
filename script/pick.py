@@ -54,7 +54,8 @@ def candidates(days):
             if (ya0 - yb0) * (ya1 - yb1) < 0:
                 lead, trail = (a, b) if ya1 > yb1 else (b, a)
                 out.append({"format": "h2h", "appids": [lead, trail], "score": 50 + 10 * min(ya1, yb1) / max(ya1, yb1)})
-    out.append({"format": "race", "appids": top[:20], "score": 35})
+    if len(top) >= 5:
+        out.append({"format": "race", "appids": top[:20], "score": 35})
     return sorted(out, key=lambda c: c["score"], reverse=True)
 
 

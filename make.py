@@ -51,10 +51,14 @@ def main():
     p.add_argument("--fake-voice", action="store_true")
     a = p.parse_args()
 
-    plan = pick(a.days) if a.auto else {"format": "line", "appids": [a.appid]}
+    try:
+        plan = pick(a.days) if a.auto else {"format": "line", "appids": [a.appid]}
+        s = build_plan(plan, a.days)
+    except SystemExit as e:  # not enough data / nothing eligible: skip quietly, don't fail the run
+        print(f"SKIP: {e}")
+        return
     out = os.path.join(ROOT, "out", f"{plan['format']}-{plan['appids'][0]}")
     os.makedirs(out, exist_ok=True)
-    s = build_plan(plan, a.days)
     words = voice(s["vo"], f"{out}/vo.mp3", fake=a.fake_voice)
     dur = words[-1]["e"] + 1.2
     ids, v = plan["appids"], f"{out}/chart.mp4"
@@ -75,6 +79,8 @@ def main():
         json.dump({**s, "plan": plan, "duration_s": round(dur, 2), "synthetic_voice": True}, f, indent=1)
     if a.auto:
         record(plan)
+    with open(os.path.join(ROOT, "out", "LATEST"), "w") as f:
+        f.write(out)
     print(f"{out}/final.mp4 | {s['kind']} | {dur:.1f}s | {s['title']}")
 
 

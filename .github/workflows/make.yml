@@ -1,0 +1,65 @@
+name: make
+# Daily: pick today's story, render the Short, save it as a run artifact for review.
+# Upload to YouTube is NOT wired yet (channel doesn't exist). Review mode for the first 2 weeks.
+on:
+  schedule:
+    - cron: "41 13 * * *"   # 13:41 UTC = 8:41am EST, after the :07 data log
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [".github/workflows/make.yml", "make.py", "render/**", "script/**", "voice/**", "tests/**"]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: make
+  cancel-in-progress: false
+
+jobs:
+  smoke:
+    # On code pushes: full pipeline on synthetic data, so breakage shows before a real run.
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install -q -r requirements.txt && sudo apt-get install -y -qq ffmpeg fonts-dejavu-core >/dev/null
+      - name: smoke
+        run: |
+          T=$(mktemp -d); cp -r make.py render script voice "$T"/; python tests/make_demo_data.py "$T"
+          cd "$T"; for i in 1 2 3 4; do python make.py --auto --days 10 --fake-voice; done
+          python -c "import json;f=[p['format'] for p in json.load(open('posted.json'))];print(f);assert len(set(f))==4,f"
+          cp -r out "$GITHUB_WORKSPACE/smoke"
+      - uses: actions/upload-artifact@v4
+        with: { name: smoke-shorts, path: smoke, retention-days: 7 }
+
+  make:
+    if: github.event_name != 'push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install -q -r requirements.txt && sudo apt-get install -y -qq ffmpeg fonts-dejavu-core >/dev/null
+      - name: make
+        env:
+          ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
+        run: |
+          if [ -n "$ELEVENLABS_API_KEY" ]; then python make.py --auto; else echo "no ElevenLabs key: silent voice"; python make.py --auto --fake-voice; fi
+      - uses: actions/upload-artifact@v4
+        if: hashFiles('out/LATEST') != ''
+        with:
+          name: short-${{ github.run_id }}
+          path: out
+          retention-days: 14
+      - name: commit state
+        run: |
+          git config user.name "steam-pulse-bot"; git config user.email "steam-pulse-bot@users.noreply.github.com"
+          git add -f posted.json usage.json names.json 2>/dev/null || true
+          git diff --cached --quiet && exit 0
+          git commit -m "make: $(date -u +%F) state"
+          for i in 1 2 3; do git pull --rebase -q && git push -q && break; sleep 5; done
