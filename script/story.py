@@ -87,3 +87,51 @@ if __name__ == "__main__":
     p.add_argument("--days", type=int, default=14)
     a = p.parse_args()
     print(json.dumps(build(facts(a.appid, a.days)), indent=1))
+
+
+def _gate(*texts):
+    for t in texts:
+        for w in BANNED:
+            if w in t.lower():
+                raise SystemExit(f"QA: banned phrase '{w}' in script")
+
+
+def build_plan(plan, days):
+    """Script for any format from pick.py. 'line' reuses build()."""
+    fmt_, ids = plan["format"], plan["appids"]
+    if fmt_ == "line":
+        return build(facts(ids[0], days))
+    if fmt_ == "ghost":
+        f = facts(ids[0], days)
+        drop = abs(f["change_from_peak_pct"])
+        hook = f"{f['name']} went from {fmt(f['peak'])} to {fmt(f['last'])} players"
+        card = f"{drop:.0f}% gone"
+        vo = (f"{spoken(f['peak'])} players. That was {f['name']} on Steam {f['days_since_peak']} days ago. "
+              f"Today? {spoken(f['last'])}. Would you still log in? Tell me below.")
+        F = f
+    elif fmt_ == "h2h":
+        a, b = facts(ids[0], days), facts(ids[1], days)
+        hook = f"{a['name']} just passed {b['name']} on Steam"
+        card = f"Lead changed in {a['window_days']} days"
+        vo = (f"{a['window_days']} days ago, {b['name']} had more players on Steam than {a['name']}. "
+              f"Not anymore. Right now it's {spoken(a['last'])} to {spoken(b['last'])}. "
+              f"Which one are you playing? Tell me below.")
+        F = {"a": a, "b": b, "appid": a["appid"], "last_ts": a["last_ts"]}
+    elif fmt_ == "race":
+        fs = [facts(x, days) for x in ids[:8]]
+        fs.sort(key=lambda f: f["peak"], reverse=True)
+        lead = fs[0]
+        hook = f"The most played games on Steam this week"
+        card = f"Last {lead['window_days']} days"
+        vo = (f"The most played games on Steam over the last {lead['window_days']} days. "
+              f"Number one: {lead['name']}, peaking at {spoken(lead['peak'])} players. "
+              f"Number two: {fs[1]['name']}. Is your game on the list? Tell me below.")
+        F = {"top": [{"appid": f["appid"], "name": f["name"], "peak": f["peak"]} for f in fs], "last_ts": lead["last_ts"]}
+    else:
+        raise SystemExit(f"unknown format {fmt_}")
+    _gate(hook, vo)
+    return {"kind": fmt_, "hook": hook, "card": card, "vo": vo,
+            "title": f"{hook} #shorts #steam #gaming",
+            "description": ("Steam concurrent players, logged hourly from the official Steam API. "
+                            f"Data through {F['last_ts']} UTC. Counts are Steam only, not other platforms."),
+            "facts": F, "made": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%MZ")}

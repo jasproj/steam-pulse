@@ -1,0 +1,181 @@
+#!/usr/bin/env python3
+"""Extra Short formats. Each renders a 1080x1920 H.264 mp4 of `seconds` length.
+
+- race:  top-N games by daily peak players, animated bars over the window
+- h2h:   two games' hourly lines on one chart ("X just passed Y")
+- ghost: giant counter falling from peak to now, with a minimal sparkline
+
+Palettes rotate by date so consecutive days don't look identical.
+"""
+import os
+from collections import defaultdict
+from datetime import datetime, timezone
+
+import matplotlib
+
+matplotlib.use("Agg")
+import matplotlib.dates as mdates  # noqa: E402
+import matplotlib.pyplot as plt  # noqa: E402
+from matplotlib import animation  # noqa: E402
+
+from chart import DPI, FPS, H, W, fmt, game_name, load_series  # noqa: E402
+
+PALETTES = [  # bg, fg, muted, a, b, grid
+    ("#0d1117", "#f0f6fc", "#8b949e", "#58a6ff", "#ff6b6b", "#21262d"),
+    ("#14110f", "#fff7ed", "#a8a29e", "#fb923c", "#22d3ee", "#292524"),
+    ("#0f0a1e", "#f5f3ff", "#a78bfa", "#c084fc", "#facc15", "#1e1b3a"),
+    ("#04130f", "#ecfdf5", "#6ee7b7", "#34d399", "#f472b6", "#0b2a22"),
+]
+
+
+def palette(day=None):
+    d = day or datetime.now(timezone.utc)
+    return PALETTES[d.toordinal() % len(PALETTES)]
+
+
+def _fig(pal):
+    plt.rcParams["font.family"] = "DejaVu Sans"
+    return plt.figure(figsize=(W / DPI, H / DPI), dpi=DPI, facecolor=pal[0])
+
+
+def _save(fig, update, frames, out):
+    os.makedirs(os.path.dirname(out) or ".", exist_ok=True)
+    animation.FuncAnimation(fig, update, frames=frames, blit=False).save(
+        out, dpi=DPI, writer=animation.FFMpegWriter(
+            fps=FPS, codec="libx264", extra_args=["-pix_fmt", "yuv420p", "-preset", "veryfast", "-crf", "20"]))
+    update(frames - 1)
+    fig.savefig(out.rsplit(".", 1)[0] + ".png", dpi=DPI, facecolor=fig.get_facecolor())
+    plt.close(fig)
+
+
+def _source(fig, pal):
+    fig.text(0.07, 0.165, "Source: Steam concurrent players (official API), hourly, UTC", color=pal[2], fontsize=11)
+
+
+# ---------- race ----------
+def daily_peaks(appids, days):
+    out = {}
+    for a in appids:
+        xs, ys = load_series(a, days)
+        by = defaultdict(int)
+        for x, y in zip(xs, ys):
+            k = x.date()
+            by[k] = max(by[k], y)
+        out[a] = by
+    return out
+
+
+def render_race(appids, days, card, out, seconds, top=8):
+    pal = palette()
+    peaks = daily_peaks(appids, days)
+    dates = sorted({d for by in peaks.values() for d in by})
+    if len(dates) < 2:
+        raise SystemExit("race needs >= 2 days of data")
+    names = {a: game_name(a) for a in appids}
+    fig = _fig(pal)
+    fig.text(0.07, 0.90, "Most played on Steam", color=pal[1], fontsize=30, weight="bold")
+    fig.text(0.07, 0.855, card, color=pal[3], fontsize=24, weight="bold")
+    day_lbl = fig.text(0.07, 0.80, "", color=pal[2], fontsize=20)
+    _source(fig, pal)
+    ax = fig.add_axes([0.07, 0.20, 0.75, 0.46], facecolor=pal[0])
+    frames = int(FPS * seconds)
+    move = int(frames * 0.75)
+
+    def vals(t):
+        i = min(len(dates) - 1.0, t * (len(dates) - 1))
+        lo, hi = int(i), min(int(i) + 1, len(dates) - 1)
+        f = i - lo
+        return {a: peaks[a].get(dates[lo], 0) * (1 - f) + peaks[a].get(dates[hi], 0) * f for a in appids}, dates[round(i)]
+
+    def update(fr):
+        v, d = vals(min(1, fr / move))
+        rank = sorted(v, key=v.get, reverse=True)[:top]
+        ax.clear()
+        ax.set_facecolor(pal[0])
+        ax.barh(range(len(rank)), [v[a] for a in rank], color=[pal[3] if i else pal[4] for i in range(len(rank))], height=0.72)
+        ax.invert_yaxis()
+        mx = max(v[rank[0]], 1)
+        ax.set_xlim(0, mx * 1.05)
+        for i, a in enumerate(rank):
+            inside = v[a] >= mx * 0.55
+            x, c, ha = (mx * 0.02, pal[0], "left") if inside else (v[a] + mx * 0.02, pal[1], "left")
+            ax.text(x, i - 0.12, names[a][:22], color=c, fontsize=15, weight="bold", va="center", ha=ha)
+            ax.text(x, i + 0.22, fmt(int(v[a])), color=c, fontsize=12, va="center", ha=ha)
+        ax.axis("off")
+        day_lbl.set_text(d.strftime("%b %d"))
+
+    _save(fig, update, frames, out)
+
+
+# ---------- head to head ----------
+def render_h2h(a, b, days, card, out, seconds):
+    pal = palette()
+    (xa, ya), (xb, yb) = load_series(a, days), load_series(b, days)
+    if len(xa) < 2 or len(xb) < 2:
+        raise SystemExit("h2h needs data for both apps")
+    na, nb = game_name(a), game_name(b)
+    fig = _fig(pal)
+    fig.text(0.07, 0.905, na[:30], color=pal[3], fontsize=28, weight="bold")
+    fig.text(0.07, 0.875, "vs", color=pal[2], fontsize=18)
+    fig.text(0.07, 0.84, nb[:30], color=pal[4], fontsize=28, weight="bold")
+    fig.text(0.07, 0.79, card, color=pal[1], fontsize=22, weight="bold")
+    ca = fig.text(0.07, 0.70, "", color=pal[3], fontsize=40, weight="bold")
+    cb = fig.text(0.50, 0.70, "", color=pal[4], fontsize=40, weight="bold")
+    _source(fig, pal)
+    ax = fig.add_axes([0.10, 0.20, 0.74, 0.40], facecolor=pal[0])
+    ax.set_xlim(min(xa[0], xb[0]), max(xa[-1], xb[-1]))
+    ax.set_ylim(0, max(max(ya), max(yb)) * 1.12)
+    for s in ax.spines.values():
+        s.set_visible(False)
+    ax.tick_params(colors=pal[2], labelsize=11, length=0)
+    ax.grid(axis="y", color=pal[5])
+    ax.yaxis.set_major_formatter(matplotlib.ticker.FuncFormatter(lambda v, _: fmt(int(v))))
+    ax.xaxis.set_major_locator(mdates.AutoDateLocator(maxticks=5))
+    ax.xaxis.set_major_formatter(mdates.DateFormatter("%b %d"))
+    (la,) = ax.plot([], [], color=pal[3], lw=4)
+    (lb,) = ax.plot([], [], color=pal[4], lw=4)
+    frames = int(FPS * seconds)
+    draw = int(frames * 0.5)
+
+    def update(fr):
+        t = min(1, (fr + 1) / draw)
+        i, j = max(2, int(len(xa) * t)), max(2, int(len(xb) * t))
+        la.set_data(xa[:i], ya[:i])
+        lb.set_data(xb[:j], yb[:j])
+        ca.set_text(fmt(ya[i - 1]))
+        cb.set_text(fmt(yb[j - 1]))
+
+    _save(fig, update, frames, out)
+
+
+# ---------- ghost town ----------
+def render_ghost(appid, days, card, out, seconds):
+    pal = palette()
+    xs, ys = load_series(appid, days)
+    if len(xs) < 2:
+        raise SystemExit("ghost needs data")
+    peak, last = max(ys), ys[-1]
+    name = game_name(appid)
+    fig = _fig(pal)
+    fig.text(0.5, 0.88, name[:28], color=pal[1], fontsize=30, weight="bold", ha="center")
+    fig.text(0.5, 0.84, card, color=pal[4], fontsize=24, weight="bold", ha="center")
+    big = fig.text(0.5, 0.60, "", color=pal[1], fontsize=110, weight="bold", ha="center")
+    fig.text(0.5, 0.56, "players on Steam", color=pal[2], fontsize=20, ha="center")
+    pk = fig.text(0.5, 0.74, f"peak {fmt(peak)}", color=pal[2], fontsize=20, ha="center")
+    _source(fig, pal)
+    ax = fig.add_axes([0.15, 0.24, 0.62, 0.20], facecolor=pal[0])
+    ax.axis("off")
+    ax.set_xlim(xs[0], xs[-1])
+    ax.set_ylim(0, peak * 1.1)
+    ax.fill_between(xs, ys, color=pal[2], alpha=0.25, lw=0)
+    frames = int(FPS * seconds)
+    fall = int(frames * 0.55)
+
+    def update(fr):
+        t = min(1, fr / fall)
+        t = 1 - (1 - t) ** 3  # ease out
+        big.set_text(fmt(int(peak + (last - peak) * t)))
+        big.set_color(pal[1] if t < 1 else pal[4])
+        pk.set_alpha(1)
+
+    _save(fig, update, frames, out)
