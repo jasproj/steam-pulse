@@ -30,12 +30,16 @@ def facts(appid, days):
         raise SystemExit(f"need >=24 hourly points for {appid}, have {len(xs)}")
     peak = max(ys)
     pi = ys.index(peak)
-    first, last = ys[0], ys[-1]
+    # Compare daily peaks, not single hours: every game swings 40-60% between its daily high and low,
+    # so hour-vs-hour comparisons would invent "crashes". first/last = peak of first/last 24h.
     now = xs[-1]
+    first = max(y for x, y in zip(xs, ys) if (x - xs[0]).total_seconds() < 86400)
+    last = max(y for x, y in zip(xs, ys) if (now - x).total_seconds() < 86400)
     return {
         "appid": appid, "name": game_name(appid), "peak": peak, "last": last, "first": first,
         "low": min(ys), "peak_ts": xs[pi].strftime("%Y-%m-%dT%H:00Z"), "last_ts": now.strftime("%Y-%m-%dT%H:00Z"),
         "days_since_peak": max(1, round((now - xs[pi]).total_seconds() / 86400)),
+        "now_players": ys[-1],
         "window_days": max(1, round((now - xs[0]).total_seconds() / 86400)),
         "change_from_peak_pct": round((last - peak) / peak * 100, 1) if peak else 0.0,
         "change_window_pct": round((last - first) / first * 100, 1) if first else 0.0,
@@ -51,21 +55,21 @@ def build(f):
         hook = f"{n} lost {drop:.0f}% of its players in {d} days"
         card = f"-{drop:.0f}% in {d} days"
         vo = (f"{n} peaked at {spoken(f['peak'])} players on Steam {d} days ago. "
-              f"Right now? {spoken(f['last'])}. That's {drop:.0f} percent gone. "
+              f"Today's peak? {spoken(f['last'])}. That's {drop:.0f} percent gone. "
               f"Comeback, or is this the new normal? Tell me below.")
     elif f["change_window_pct"] >= 50:
         kind = "surge"
         up = f["change_window_pct"]
         hook = f"{n} is up {up:.0f}% in {f['window_days']} days"
         card = f"+{up:.0f}% in {f['window_days']} days"
-        vo = (f"{f['window_days']} days ago, {n} had {spoken(f['first'])} players on Steam. "
-              f"Now it has {spoken(f['last'])}. That's up {up:.0f} percent. "
+        vo = (f"{f['window_days']} days ago, {n} peaked at {spoken(f['first'])} players on Steam. "
+              f"Today it peaked at {spoken(f['last'])}. That's up {up:.0f} percent. "
               f"Are you playing it? Tell me below.")
     else:
         kind = "steady"
-        hook = f"{n}: {fmt(f['last'])} playing right now"
+        hook = f"{n}: {fmt(f['last'])} players today"
         card = f"Peak {fmt(f['peak'])} in {f['window_days']} days"
-        vo = (f"{n} has {spoken(f['last'])} players on Steam right now. "
+        vo = (f"{n} peaked at {spoken(f['last'])} players on Steam today. "
               f"Its peak in the last {f['window_days']} days was {spoken(f['peak'])}. "
               f"Is it holding up? Tell me below.")
     for w in BANNED:
@@ -107,14 +111,14 @@ def build_plan(plan, days):
         hook = f"{f['name']} went from {fmt(f['peak'])} to {fmt(f['last'])} players"
         card = f"{drop:.0f}% gone"
         vo = (f"{spoken(f['peak'])} players. That was {f['name']} on Steam {f['days_since_peak']} days ago. "
-              f"Today? {spoken(f['last'])}. Would you still log in? Tell me below.")
+              f"Today's peak? {spoken(f['last'])}. Would you still log in? Tell me below.")
         F = f
     elif fmt_ == "h2h":
         a, b = facts(ids[0], days), facts(ids[1], days)
         hook = f"{a['name']} just passed {b['name']} on Steam"
         card = f"Lead changed in {a['window_days']} days"
         vo = (f"{a['window_days']} days ago, {b['name']} had more players on Steam than {a['name']}. "
-              f"Not anymore. Right now it's {spoken(a['last'])} to {spoken(b['last'])}. "
+              f"Not anymore. Today's peaks: {spoken(a['last'])} to {spoken(b['last'])}. "
               f"Which one are you playing? Tell me below.")
         F = {"a": a, "b": b, "appid": a["appid"], "last_ts": a["last_ts"]}
     elif fmt_ == "race":

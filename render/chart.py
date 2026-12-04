@@ -77,7 +77,7 @@ def render(appid, days, headline, out, png, seconds=SECONDS):
     name = game_name(appid)
     peak = max(ys)
     peak_i = ys.index(peak)
-    last = ys[-1]
+    last = max(y for x, y in zip(xs, ys) if (xs[-1] - x).total_seconds() < 86400)  # today's peak (matches VO)
     change = (last - peak) / peak * 100 if peak else 0
     if not headline:
         headline = f"Down {abs(change):.0f}% from peak" if change <= -10 else f"{fmt(last)} playing right now"
@@ -87,7 +87,7 @@ def render(appid, days, headline, out, png, seconds=SECONDS):
     fig.text(0.07, 0.90, name, color=FG, fontsize=30, weight="bold", wrap=True)
     fig.text(0.07, 0.855, headline, color=ACCENT if change <= -10 else LINE, fontsize=24, weight="bold")
     counter = fig.text(0.07, 0.75, "", color=FG, fontsize=60, weight="bold")
-    fig.text(0.07, 0.725, "players on Steam", color=MUTED, fontsize=16)
+    sub = fig.text(0.07, 0.725, "players on Steam", color=MUTED, fontsize=16)
     fig.text(0.07, 0.165, "Source: Steam concurrent players (official API), hourly, UTC",
              color=MUTED, fontsize=11)
 
@@ -113,9 +113,11 @@ def render(appid, days, headline, out, png, seconds=SECONDS):
         n = max(2, min(len(xs), int(len(xs) * min(1, (f + 1) / draw_frames))))
         line.set_data(xs[:n], ys[:n])
         dot.set_offsets([[mdates.date2num(xs[n - 1]), ys[n - 1]]])
-        counter.set_text(fmt(ys[n - 1]))
+        done = n >= len(xs)
+        counter.set_text(fmt(last if done else ys[n - 1]))
+        sub.set_text("today's peak on Steam" if done else "players on Steam")
         peak_mark.set_text(f"peak {fmt(peak)}" if n > peak_i else "")
-        return line, dot, counter, peak_mark
+        return line, dot, counter, peak_mark, sub
 
     os.makedirs(os.path.dirname(out) or ".", exist_ok=True)
     anim = animation.FuncAnimation(fig, update, frames=frames, blit=False)

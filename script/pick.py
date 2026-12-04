@@ -21,6 +21,7 @@ from chart import load_series  # noqa: E402
 
 HIST = os.path.join(ROOT, "posted.json")
 FORMATS = ("line", "ghost", "h2h", "race")
+MIN_SPAN_DAYS = float(os.environ.get("MIN_SPAN_DAYS", "3"))  # no story until a game has this much history
 
 
 def history():
@@ -35,8 +36,15 @@ def candidates(days):
         if len(xs) >= 24 and max(ys) >= 2000:  # ignore tiny games
             series[int(k)] = (xs, ys)
     out = []
+    def p24(xs, ys, end):
+        ref = xs[-1] if end else xs[0]
+        return max(y for x, y in zip(xs, ys) if abs((x - ref).total_seconds()) < 86400)
+
+    span_ok = {a: (s[0][-1] - s[0][0]).total_seconds() >= MIN_SPAN_DAYS * 86400 for a, s in series.items()}
+    series = {a: s for a, s in series.items() if span_ok[a]}
     for a, (xs, ys) in series.items():
-        peak, last, first = max(ys), ys[-1], ys[0]
+        # daily peaks, not hours (daily cycle alone is 40-60%)
+        peak, last, first = max(ys), p24(xs, ys, True), p24(xs, ys, False)
         drop = (peak - last) / peak
         rise = (last - first) / first if first else 0
         if drop >= 0.6:
@@ -46,11 +54,11 @@ def candidates(days):
         if rise >= 0.5:
             out.append({"format": "line", "appids": [a], "score": min(rise, 3) * 40})
     # h2h: a pair whose order flipped inside the window ("X just passed Y")
-    top = sorted(series, key=lambda a: series[a][1][-1], reverse=True)[:40]
+    top = sorted(series, key=lambda a: p24(*series[a], True), reverse=True)[:40]
     for i, a in enumerate(top):
         for b in top[i + 1:]:
-            ya0, yb0 = series[a][1][0], series[b][1][0]
-            ya1, yb1 = series[a][1][-1], series[b][1][-1]
+            ya0, yb0 = p24(*series[a], False), p24(*series[b], False)
+            ya1, yb1 = p24(*series[a], True), p24(*series[b], True)
             if (ya0 - yb0) * (ya1 - yb1) < 0:
                 lead, trail = (a, b) if ya1 > yb1 else (b, a)
                 out.append({"format": "h2h", "appids": [lead, trail], "score": 50 + 10 * min(ya1, yb1) / max(ya1, yb1)})

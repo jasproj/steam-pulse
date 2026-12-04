@@ -142,8 +142,12 @@ def render_h2h(a, b, days, card, out, seconds):
         i, j = max(2, int(len(xa) * t)), max(2, int(len(xb) * t))
         la.set_data(xa[:i], ya[:i])
         lb.set_data(xb[:j], yb[:j])
-        ca.set_text(fmt(ya[i - 1]))
-        cb.set_text(fmt(yb[j - 1]))
+        if t >= 1:  # end on today's peaks (matches VO)
+            ca.set_text(fmt(max(y for x, y in zip(xa, ya) if (xa[-1] - x).total_seconds() < 86400)))
+            cb.set_text(fmt(max(y for x, y in zip(xb, yb) if (xb[-1] - x).total_seconds() < 86400)))
+        else:
+            ca.set_text(fmt(ya[i - 1]))
+            cb.set_text(fmt(yb[j - 1]))
 
     _save(fig, update, frames, out)
 
@@ -154,13 +158,14 @@ def render_ghost(appid, days, card, out, seconds):
     xs, ys = load_series(appid, days)
     if len(xs) < 2:
         raise SystemExit("ghost needs data")
-    peak, last = max(ys), ys[-1]
+    peak = max(ys)
+    last = max(y for x, y in zip(xs, ys) if (xs[-1] - x).total_seconds() < 86400)  # today's peak (matches VO)
     name = game_name(appid)
     fig = _fig(pal)
     fig.text(0.5, 0.88, name[:28], color=pal[1], fontsize=30, weight="bold", ha="center")
     fig.text(0.5, 0.84, card, color=pal[4], fontsize=24, weight="bold", ha="center")
     big = fig.text(0.5, 0.60, "", color=pal[1], fontsize=110, weight="bold", ha="center")
-    fig.text(0.5, 0.56, "players on Steam", color=pal[2], fontsize=20, ha="center")
+    fig.text(0.5, 0.56, "players on Steam (today's peak)", color=pal[2], fontsize=20, ha="center")
     pk = fig.text(0.5, 0.74, f"peak {fmt(peak)}", color=pal[2], fontsize=20, ha="center")
     _source(fig, pal)
     ax = fig.add_axes([0.15, 0.24, 0.62, 0.20], facecolor=pal[0])
