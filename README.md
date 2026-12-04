@@ -8,3 +8,6 @@ Hourly log of Steam concurrent players (history since 2026-12-04 16:00 UTC), bui
 - **Schedule:** GitHub Actions, hourly at :07 UTC.
 
 No SteamDB scraping. No API key required.
+
+## Render
+`python render/chart.py --appid <id> [--days 14] [--headline "..."] [--png]` → `out/<id>.mp4` (1080x1920, 8s, H.264). Game names cached in `names.json` via the Steam store appdetails endpoint. Layout keeps text clear of the Shorts UI.

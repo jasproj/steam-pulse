@@ -1,0 +1,139 @@
+#!/usr/bin/env python3
+"""Render a vertical (1080x1920) animated player-count chart for one Steam app.
+
+Usage:
+  python render/chart.py --appid 730 [--days 14] [--headline "..."] [--out out/730.mp4] [--png]
+
+Reads data/YYYY/MM/DD.csv (ts_utc,appid,players). Game names come from the
+Steam store appdetails endpoint, cached in names.json. Output: MP4 (H.264) and,
+with --png, a still of the final frame for QA.
+"""
+import argparse
+import csv
+import glob
+import json
+import os
+import urllib.request
+from datetime import datetime, timedelta, timezone
+
+import matplotlib
+
+matplotlib.use("Agg")
+import matplotlib.dates as mdates  # noqa: E402
+import matplotlib.pyplot as plt  # noqa: E402
+from matplotlib import animation  # noqa: E402
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+NAMES = os.path.join(ROOT, "names.json")
+W, H, DPI, FPS, SECONDS = 1080, 1920, 120, 24, 8
+# Layout keeps text and chart clear of the Shorts UI (bottom ~20%, right action column).
+BG, FG, MUTED, LINE, ACCENT = "#0d1117", "#f0f6fc", "#8b949e", "#58a6ff", "#ff6b6b"
+UA = "steam-pulse/1.0 (+https://github.com/jasproj/steam-pulse)"
+
+
+def game_name(appid):
+    names = json.load(open(NAMES)) if os.path.exists(NAMES) else {}
+    if str(appid) in names:
+        return names[str(appid)]
+    name = f"App {appid}"
+    try:
+        url = f"https://store.steampowered.com/api/appdetails?appids={appid}&filters=basic"
+        req = urllib.request.Request(url, headers={"User-Agent": UA})
+        with urllib.request.urlopen(req, timeout=20) as r:
+            d = json.load(r)[str(appid)]
+        if d.get("success"):
+            name = d["data"]["name"]
+            names[str(appid)] = name
+            with open(NAMES, "w") as f:
+                json.dump(names, f, indent=1, sort_keys=True)
+    except Exception as e:  # noqa: BLE001
+        print(f"WARN name lookup {appid}: {e}")
+    return name
+
+
+def load_series(appid, days):
+    since = datetime.now(timezone.utc) - timedelta(days=days)
+    pts = {}
+    for path in sorted(glob.glob(os.path.join(ROOT, "data", "*", "*", "*.csv"))):
+        with open(path) as f:
+            for row in csv.DictReader(f):
+                if row["appid"] != str(appid):
+                    continue
+                ts = datetime.strptime(row["ts_utc"], "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=timezone.utc)
+                if ts >= since:
+                    pts[ts] = int(row["players"])  # dedupes repeated hours (last wins)
+    xs = sorted(pts)
+    return xs, [pts[x] for x in xs]
+
+
+def fmt(n):
+    return f"{n/1e6:.1f}M" if n >= 1e6 else f"{n/1e3:.1f}K" if n >= 1e4 else f"{n:,}"
+
+
+def render(appid, days, headline, out, png):
+    xs, ys = load_series(appid, days)
+    if len(xs) < 2:
+        raise SystemExit(f"not enough data for {appid}: {len(xs)} points")
+    name = game_name(appid)
+    peak = max(ys)
+    peak_i = ys.index(peak)
+    last = ys[-1]
+    change = (last - peak) / peak * 100 if peak else 0
+    if not headline:
+        headline = f"Down {abs(change):.0f}% from peak" if change <= -10 else f"{fmt(last)} playing right now"
+
+    plt.rcParams["font.family"] = "DejaVu Sans"
+    fig = plt.figure(figsize=(W / DPI, H / DPI), dpi=DPI, facecolor=BG)
+    fig.text(0.07, 0.90, name, color=FG, fontsize=30, weight="bold", wrap=True)
+    fig.text(0.07, 0.855, headline, color=ACCENT if change <= -10 else LINE, fontsize=24, weight="bold")
+    counter = fig.text(0.07, 0.75, "", color=FG, fontsize=60, weight="bold")
+    fig.text(0.07, 0.725, "players on Steam", color=MUTED, fontsize=16)
+    fig.text(0.07, 0.165, "Source: Steam concurrent players (official API), hourly, UTC",
+             color=MUTED, fontsize=11)
+
+    ax = fig.add_axes([0.10, 0.22, 0.74, 0.46], facecolor=BG)
+    ax.set_xlim(xs[0], xs[-1])
+    ax.set_ylim(0, peak * 1.12)
+    for s in ax.spines.values():
+        s.set_visible(False)
+    ax.tick_params(colors=MUTED, labelsize=11, length=0)
+    ax.grid(axis="y", color="#21262d", linewidth=1)
+    ax.yaxis.set_major_formatter(matplotlib.ticker.FuncFormatter(lambda v, _: fmt(int(v))))
+    ax.xaxis.set_major_locator(mdates.AutoDateLocator(maxticks=5))
+    ax.xaxis.set_major_formatter(mdates.DateFormatter("%b %d"))
+    (line,) = ax.plot([], [], color=LINE, linewidth=4, solid_capstyle="round")
+    dot = ax.scatter([], [], s=140, color=LINE, zorder=3)
+    peak_mark = ax.annotate("", xy=(xs[peak_i], peak), xytext=(0, 18), textcoords="offset points",
+                            ha="center", color=FG, fontsize=13, weight="bold")
+
+    frames = FPS * SECONDS
+    draw_frames = int(frames * 0.8)  # draw for 80%, hold the end
+
+    def update(f):
+        n = max(2, min(len(xs), int(len(xs) * min(1, (f + 1) / draw_frames))))
+        line.set_data(xs[:n], ys[:n])
+        dot.set_offsets([[mdates.date2num(xs[n - 1]), ys[n - 1]]])
+        counter.set_text(fmt(ys[n - 1]))
+        peak_mark.set_text(f"peak {fmt(peak)}" if n > peak_i else "")
+        return line, dot, counter, peak_mark
+
+    os.makedirs(os.path.dirname(out) or ".", exist_ok=True)
+    anim = animation.FuncAnimation(fig, update, frames=frames, blit=False)
+    anim.save(out, writer=animation.FFMpegWriter(fps=FPS, codec="libx264",
+              extra_args=["-pix_fmt", "yuv420p", "-preset", "veryfast", "-crf", "20"]), dpi=DPI)
+    if png:
+        update(frames - 1)
+        fig.savefig(out.rsplit(".", 1)[0] + ".png", dpi=DPI, facecolor=BG)
+    plt.close(fig)
+    print(f"{out}: {name} | {len(xs)} pts | peak {peak} | last {last} | {change:+.1f}%")
+
+
+if __name__ == "__main__":
+    p = argparse.ArgumentParser()
+    p.add_argument("--appid", required=True, type=int)
+    p.add_argument("--days", type=int, default=14)
+    p.add_argument("--headline", default="")
+    p.add_argument("--out", default="")
+    p.add_argument("--png", action="store_true")
+    a = p.parse_args()
+    render(a.appid, a.days, a.headline, a.out or f"out/{a.appid}.mp4", a.png)
