@@ -45,6 +45,32 @@ jobs:
       - uses: actions/upload-artifact@v4
         with: { name: smoke-shorts, path: smoke, retention-days: 7 }
 
+  dryrun:
+    # Commit message contains [dryrun]: real data + real voice, NO upload; result pushed to branch "preview".
+    if: github.event_name == 'push' && contains(github.event.head_commit.message, '[dryrun]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install -q -r requirements.txt && sudo apt-get install -y -qq ffmpeg fonts-dejavu-core >/dev/null
+      - name: dry run
+        env:
+          ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
+          MIN_SPAN_DAYS: "0.5"
+        run: |
+          cp posted.json /tmp/posted.bak 2>/dev/null || true
+          python make.py --auto --days 3
+          rm -f posted.json; cp /tmp/posted.bak posted.json 2>/dev/null || true
+          test -f out/LATEST && cat "$(cat out/LATEST)/meta.json"
+      - name: push preview
+        run: |
+          D="$(cat out/LATEST)"; mkdir -p /tmp/pv && cp "$D"/final.mp4 "$D"/meta.json "$D"/chart.png /tmp/pv/
+          git config user.name "steam-pulse-bot"; git config user.email "steam-pulse-bot@users.noreply.github.com"
+          git checkout --orphan preview && git rm -rfq . && cp /tmp/pv/* . && git add final.mp4 meta.json chart.png
+          git commit -qm "preview $(date -u +%FT%H:%MZ)" && git push -fq origin preview
+
   make:
     if: github.event_name != 'push'
     runs-on: ubuntu-latest
