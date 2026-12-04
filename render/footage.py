@@ -15,7 +15,7 @@ import subprocess
 import urllib.request
 
 UA = "steam-pulse/1.0 (+https://github.com/jasproj/steam-pulse)"
-SKIP = float(os.environ.get("TRAILER_SKIP_S", "6"))
+SKIP = float(os.environ.get("TRAILER_SKIP_S", "18"))  # skip logo/title cards at the start of trailers
 
 
 def trailer_url(appid):
@@ -50,7 +50,7 @@ def clip(appid, seconds, out, brightness=-0.08):
     os.makedirs(os.path.dirname(out) or ".", exist_ok=True)
     vf = ("scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,"
           f"eq=brightness={brightness}:saturation=1.15,fps=24,"
-          "drawbox=x=0:y=0:w=iw:h=ih:color=black@0.42:t=fill,"
+          "drawbox=x=0:y=0:w=iw:h=ih:color=black@0.32:t=fill,"
           f"tpad=stop_mode=clone:stop_duration={seconds}")
     cmd = ["ffmpeg", "-y", "-loglevel", "error", "-ss", str(SKIP), "-i", src, "-t", f"{seconds:.2f}",
            "-an", "-vf", vf, "-c:v", "libx264", "-preset", "veryfast", "-crf", "22", "-pix_fmt", "yuv420p", out]
