@@ -71,6 +71,29 @@ jobs:
           git checkout --orphan preview && git rm -rfq . && cp /tmp/pv/* . && git add final.mp4 meta.json chart.png
           git commit -qm "preview $(date -u +%FT%H:%MZ)" && git push -fq origin preview
 
+  sample:
+    # Commit message contains [sample]: sample data + REAL voice, no upload; pushed to branch "preview".
+    if: github.event_name == 'push' && contains(github.event.head_commit.message, '[sample]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install -q -r requirements.txt && sudo apt-get install -y -qq ffmpeg fonts-dejavu-core >/dev/null
+      - name: render sample
+        env:
+          ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
+        run: |
+          T=$(mktemp -d); cp -r make.py render script voice "$T"/; python tests/make_demo_data.py "$T"
+          cd "$T"; python make.py --auto --days 10; python make.py --auto --days 10
+          mkdir -p /tmp/pv; for d in out/*/; do n=$(basename "$d"); cp "$d/final.mp4" "/tmp/pv/$n.mp4"; done; ls /tmp/pv
+      - name: push preview
+        run: |
+          git config user.name "steam-pulse-bot"; git config user.email "steam-pulse-bot@users.noreply.github.com"
+          git checkout --orphan preview && git rm -rfq . && cp /tmp/pv/*.mp4 . && git add ./*.mp4
+          git commit -qm "sample $(date -u +%FT%H:%MZ)" && git push -fq origin preview
+
   make:
     if: github.event_name != 'push'
     runs-on: ubuntu-latest
