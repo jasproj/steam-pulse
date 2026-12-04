@@ -1,0 +1,53 @@
+name: loop
+# Fallback scheduler: GitHub's cron wasn't firing for this repo. This job logs every hour for ~5h,
+# kicks the daily make run at ~13:4x UTC, then re-dispatches itself (GITHUB_TOKEN may trigger
+# workflow_dispatch). One chain at a time via concurrency.
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [".github/workflows/loop.yml"]
+  schedule:
+    - cron: "37 */5 * * *"   # restarts the chain if it ever dies (if cron ever fires)
+permissions:
+  contents: write
+  actions: write
+concurrency:
+  group: loop
+  cancel-in-progress: false
+jobs:
+  loop:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - name: hourly log for ~5h
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git config user.name "steam-pulse-bot"; git config user.email "steam-pulse-bot@users.noreply.github.com"
+          end=$(( $(date +%s) + 5*3600 + 20*60 ))
+          while [ "$(date +%s)" -lt "$end" ]; do
+            git pull -q --rebase || true
+            python logger.py || echo "logger failed this hour"
+            git add data tracked.json
+            if ! git diff --cached --quiet; then
+              git commit -qm "log $(date -u +%Y-%m-%dT%H:00Z)"
+              for i in 1 2 3; do git pull --rebase -q && git push -q && break; sleep 5; done
+            fi
+            H=$(date -u +%H); D=$(date -u +%F)
+            if [ "$H" = "13" ] && ! grep -q "$D" .made 2>/dev/null; then
+              gh workflow run make.yml && echo "$D" > .made
+            fi
+            # sleep to :23 of next hour
+            now=$(date +%s); next=$(( (now/3600+1)*3600 + 23*60 )); [ $((next-now)) -gt 3600 ] && next=$((next-3600))
+            [ "$next" -ge "$end" ] && break
+            sleep $(( next - now ))
+          done
+      - name: re-dispatch
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run loop.yml
