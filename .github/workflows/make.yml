@@ -33,6 +33,15 @@ jobs:
           cd "$T"; for i in 1 2 3 4; do python make.py --auto --days 10 --fake-voice; done
           python -c "import json;f=[p['format'] for p in json.load(open('posted.json'))];print(f);assert len(set(f))==4,f"
           cp -r out "$GITHUB_WORKSPACE/smoke"
+      - name: real voice test (only when commit message has [voice])
+        if: contains(github.event.head_commit.message, '[voice]')
+        env:
+          ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
+        run: |
+          T=$(mktemp -d); cp -r make.py render script voice "$T"/; python tests/make_demo_data.py "$T"
+          cd "$T"; python make.py --appid 101 --days 10
+          ffprobe -v error -show_entries format=duration -of csv=p=0 out/line-101/vo.mp3
+          cp -r out "$GITHUB_WORKSPACE/smoke/voiced"
       - uses: actions/upload-artifact@v4
         with: { name: smoke-shorts, path: smoke, retention-days: 7 }
 
