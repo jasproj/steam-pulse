@@ -95,10 +95,10 @@ def render(appid, days, headline, out, png, seconds=SECONDS):
 
     plt.rcParams["font.family"] = "DejaVu Sans"
     fig = plt.figure(figsize=(W / DPI, H / DPI), dpi=DPI, facecolor=BG)
-    fig.text(0.07, 0.90, name, color=FG, fontsize=30, weight="bold", wrap=True)
-    fig.text(0.07, 0.855, headline, color=ACCENT if change <= -10 else LINE, fontsize=24, weight="bold")
-    counter = fig.text(0.07, 0.75, "", color=FG, fontsize=60, weight="bold")
-    sub = fig.text(0.07, 0.725, "players on Steam", color=MUTED, fontsize=16)
+    fig.text(0.07, 0.84, name, color=FG, fontsize=30, weight="bold", wrap=True)
+    fig.text(0.07, 0.795, headline, color=ACCENT if change <= -10 else LINE, fontsize=24, weight="bold")
+    counter = fig.text(0.07, 0.715, "", color=FG, fontsize=60, weight="bold")
+    sub = fig.text(0.07, 0.69, "players on Steam", color=MUTED, fontsize=16)
     fig.text(0.07, 0.165, "Source: Steam concurrent players (official API), hourly, UTC",
              color=MUTED, fontsize=11)
 

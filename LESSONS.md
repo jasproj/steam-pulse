@@ -1,0 +1,26 @@
+# Steam Pulse: lessons (what went wrong → rule now enforced)
+
+Read this before changing anything visual or scripted. Each line came from a real miss.
+
+| # | What went wrong | Rule (and where it's enforced) |
+|---|---|---|
+| 1 | Shorts were boring: stock narrator, chart on a flat background, report-style script | Gameplay behind every Short (render/footage.py). Voice must have personality (Jason's clone, pending). Scripts react, not report. |
+| 2 | Generic stock voice ("Adam") | Use Jason's cloned voice once recorded; never a bland stock narrator. |
+| 3 | Hour-vs-hour comparisons would invent "crashes" (daily cycle swings 40–60%) | Compare daily peaks only (script/pick.py, story.py). |
+| 4 | Counter showed a different number than the voice said | On-screen end value = the number spoken ("today's peak"). |
+| 5 | Text unreadable over footage | Footage darkened + black stroke on all text (chart.outline). |
+| 6 | Trailers opened on logos/age-rating cards | Skip first 18 s of every trailer (TRAILER_SKIP_S). |
+| 7 | Title sat under YouTube's top icons (search/menu) | Nothing important above ~17% from top; headers start at 0.84 of height; captions start ≥ 590 px. |
+| 8 | Captions overlapped charts | Caption Y set per layout (make.py CAP_Y); check a frame of every format after any layout change. |
+| 9 | Chart labels hidden inside short bars | Labels go outside the bar when the bar is < 55% of max. |
+| 10 | ChatGPT branding art was weak | Render brand art in code (brand/), matching the Shorts' palette. |
+| 11 | Browser "uploads" of banner/avatar looked published but didn't save | Verify on the live channel after any upload; banner via YouTube API (yt/branding.py). |
+| 12 | GitHub cron never fired | Self-dispatching loop.yml does hourly logging + daily make; don't rely on schedule: alone. |
+| 13 | First samples had fake numbers with random real trailers | Real Shorts: footage always from the exact game discussed (Steam app ID). |
+
+## Pre-publish checklist (every new format or visual change)
+- [ ] Frame at 2 s, mid, end: nothing under the top ~17% or the right action column
+- [ ] Every number spoken = number on screen = number in data
+- [ ] Gameplay is the game named in the video
+- [ ] Hook in the first 2 seconds
+- [ ] Watch it on a phone before calling it done

@@ -22,7 +22,7 @@ from footage import clip, clips_concat  # noqa: E402
 from tts import voice  # noqa: E402
 
 PAGE = 3  # words per caption page
-CAP_Y = {"line": 650, "h2h": 680, "ghost": 960, "race": 540, "snapshot": 540}  # px from top, per layout, clear of Shorts UI
+CAP_Y = {"line": 690, "h2h": 720, "ghost": 960, "race": 590, "snapshot": 590}  # headers start ~17% down, below YouTube's top icons  # px from top, per layout, clear of Shorts UI
 
 
 def ass_time(t):

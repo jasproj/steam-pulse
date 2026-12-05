@@ -132,6 +132,16 @@ jobs:
           git config user.name "steam-pulse-bot"; git config user.email "steam-pulse-bot@users.noreply.github.com"
           git add uploads.json && git commit -qm "upload: now video (public)" && for i in 1 2 3; do git pull --rebase -q && git push -q && break; sleep 5; done
 
+  branding:
+    # [branding]: set channel banner from brand/banner.png via API
+    if: github.event_name == 'push' && contains(github.event.head_commit.message, '[branding]')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - env:
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+        run: python yt/branding.py brand/banner.png
+
   make:
     if: github.event_name != 'push'
     runs-on: ubuntu-latest
