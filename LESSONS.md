@@ -28,5 +28,5 @@ Read this before changing anything visual or scripted. Each line came from a rea
 ## Growth checklist adopted (from the "100K follower checklist")
 - Text + spoken + visual hook in the first 2.6 s (red hook box; captions start after it).
 - Every Short ends: debate question → "send this to someone who plays X" → "follow for daily Steam numbers".
-- Debate question auto-posted as first comment (pin manually if it takes off; API can't pin).
+- Debate question as first comment: NOT possible via our sign-in (needs a scope device flow refuses). Post/pin manually if a Short takes off.
 - Next: repost winners (4× channel avg) with fresh numbers; weekly Studio numbers review; outlier research via YCI.
