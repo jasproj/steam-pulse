@@ -159,7 +159,7 @@ def build_snapshot(rank, counts, ts):
           f"Number three: {n[2]}." + ending("Who's missing from this list?", n[0]))
     _gate(hook, vo)
     return {"kind": "snapshot", "hook": hook, "card": f"Live count · {when}", "vo": vo,
-            "title": f"{hook} #shorts #steam #gaming",
+            "title": f"Most played games on Steam right now ({et.strftime('%b %-d')}) #shorts #steam #gaming",
             "description": (f"Steam concurrent players at {when}, from the official Steam API. "
                             "Counts are Steam only, not other platforms."),
             "facts": {"top": [{"appid": a, "name": game_name(a), "players": counts[a]} for a in rank],
