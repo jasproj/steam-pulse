@@ -27,6 +27,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_API_KEY: ${{ secrets.YT_API_KEY }}
         run: |
           git config user.name "steam-pulse-bot"; git config user.email "steam-pulse-bot@users.noreply.github.com"
           end=$(( $(date +%s) + 5*3600 + 20*60 ))

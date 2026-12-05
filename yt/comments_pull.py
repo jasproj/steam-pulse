@@ -47,13 +47,17 @@ SIGNALS = {
 
 
 def get(url, tok):
-    req = urllib.request.Request(url, headers={"Authorization": f"Bearer {tok}"})
+    # Reading comments needs force-ssl via OAuth (our device-flow token lacks it) -> use a public API key.
+    key = os.environ.get("YT_API_KEY")
+    if key:
+        url += "&key=" + key
+    req = urllib.request.Request(url, headers={} if key else {"Authorization": f"Bearer {tok}"})
     with urllib.request.urlopen(req, timeout=30) as r:
         return json.load(r)
 
 
 def pull():
-    tok = access_token()
+    tok = None if os.environ.get("YT_API_KEY") else access_token()
     out, page = [], None
     while True:
         q = {"part": "snippet,replies", "allThreadsRelatedToChannelId": CHANNEL_ID,
