@@ -144,6 +144,19 @@ jobs:
           YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
         run: python yt/branding.py brand/banner.png
 
+  comment_now:
+    # [comment-now:VIDEO_ID]: post the debate comment for the video on branch now-video
+    if: github.event_name == 'push' && contains(github.event.head_commit.message, '[comment-now:')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - env:
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+        run: |
+          VID=$(git log -1 --format=%B | grep -oP '\[comment-now:\K[\w-]+')
+          mkdir -p out/now && git fetch -q origin now-video && git --work-tree=out/now checkout origin/now-video -- meta.json && git reset -q
+          python yt/comment.py out/now "$VID"
+
   make:
     if: github.event_name != 'push'
     runs-on: ubuntu-latest
