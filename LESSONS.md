@@ -31,3 +31,8 @@ Read this before changing anything visual or scripted. Each line came from a rea
 - Debate question as first comment: NOT possible via our sign-in (needs a scope device flow refuses). Post/pin manually if a Short takes off.
 - Next: repost winners (4× channel avg) with fresh numbers; weekly Studio numbers review; outlier research via YCI.
 | 14 | Store name lookup failed → voice said "App 730"; a bar showed "App 3240220" | Retry lookups, cache names.json, QA gate refuses "App <id>" in scripts, and games without a loaded name are dropped from charts. |
+
+## 15. Comment replies posted from the wrong account (Dec 5)
+- Studio replies post as the browser's active YouTube identity, not the channel that owns the video.
+- Two replies went out as @jasond9467 (personal) instead of @steampulsehq.
+- Fix: before any reply, switch account to Steam Pulse (avatar menu > Switch account), then confirm the reply shows @steampulsehq.
