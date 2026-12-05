@@ -73,7 +73,9 @@ def main():
         if a.snapshot:
             tracked = [int(k) for k in json.load(open(os.path.join(ROOT, "tracked.json")))]
             counts, ts = latest_counts(tracked)
-            rank = sorted(counts, key=counts.get, reverse=True)[:8]
+            from chart import game_name
+            rank = [a for a in sorted(counts, key=counts.get, reverse=True)[:20]
+                    if not game_name(a).startswith("App ")][:8]  # never show an unnamed game
             plan = {"format": "snapshot", "appids": rank}
             s = build_snapshot(rank, counts, ts)
         else:
