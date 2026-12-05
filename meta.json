@@ -1,0 +1,70 @@
+{
+ "kind": "snapshot",
+ "hook": "The most played games on Steam right now",
+ "card": "Live count \u00b7 Dec 5, 8am ET",
+ "vo": "These are the most played games on Steam right now. Number one: Counter-Strike 2, with 1.2 million players online. Number two: Dota 2, with 992 thousand. Number three: PUBG: BATTLEGROUNDS. Who's missing from this list? Send this to someone who plays Counter-Strike 2. Follow for daily Steam numbers.",
+ "title": "Most played games on Steam right now (Dec 5) #shorts #steam #gaming",
+ "description": "Steam concurrent players at Dec 5, 8am ET, from the official Steam API. Counts are Steam only, not other platforms.",
+ "facts": {
+  "top": [
+   {
+    "appid": 730,
+    "name": "Counter-Strike 2",
+    "players": 1175117
+   },
+   {
+    "appid": 570,
+    "name": "Dota 2",
+    "players": 992073
+   },
+   {
+    "appid": 578080,
+    "name": "PUBG: BATTLEGROUNDS",
+    "players": 780979
+   },
+   {
+    "appid": 4262460,
+    "name": "ROB RUN",
+    "players": 305177
+   },
+   {
+    "appid": 1172470,
+    "name": "Apex Legends\u2122",
+    "players": 216223
+   },
+   {
+    "appid": 3419430,
+    "name": "Bongo Cat",
+    "players": 201414
+   },
+   {
+    "appid": 252490,
+    "name": "Rust",
+    "players": 125687
+   },
+   {
+    "appid": 3240220,
+    "name": "Grand Theft Auto V Enhanced",
+    "players": 117423
+   }
+  ],
+  "last_ts": "2026-12-05T13:00Z"
+ },
+ "made": "2026-12-05T14:12Z",
+ "plan": {
+  "format": "snapshot",
+  "appids": [
+   730,
+   570,
+   578080,
+   4262460,
+   1172470,
+   3419430,
+   252490,
+   3240220
+  ]
+ },
+ "duration_s": 23.49,
+ "synthetic_voice": true,
+ "footage": true
+}
