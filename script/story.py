@@ -47,6 +47,11 @@ def facts(appid, days):
     }
 
 
+def ending(question, game):
+    """Debate question (comments), share prompt (#12), follow CTA (#18)."""
+    return f" {question} Send this to someone who plays {game}. Follow for daily Steam numbers."
+
+
 def build(f):
     n, d = f["name"], f["days_since_peak"]
     drop = abs(f["change_from_peak_pct"])
@@ -55,8 +60,8 @@ def build(f):
         hook = f"{n} lost {drop:.0f}% of its players in {d} days"
         card = f"-{drop:.0f}% in {d} days"
         vo = (f"{n} peaked at {spoken(f['peak'])} players on Steam {d} days ago. "
-              f"Today's peak? {spoken(f['last'])}. That's {drop:.0f} percent gone. "
-              f"Comeback, or is this the new normal? Tell me below.")
+              f"Today's peak? {spoken(f['last'])}. "
+              f"That's {drop:.0f} percent gone." + ending("Comeback, or is it over?", n))
     elif f["change_window_pct"] >= 50:
         kind = "surge"
         up = f["change_window_pct"]
@@ -64,14 +69,14 @@ def build(f):
         card = f"+{up:.0f}% in {f['window_days']} days"
         vo = (f"{f['window_days']} days ago, {n} peaked at {spoken(f['first'])} players on Steam. "
               f"Today it peaked at {spoken(f['last'])}. That's up {up:.0f} percent. "
-              f"Are you playing it? Tell me below.")
+              "" + ending("Hype, or here to stay?", n))
     else:
         kind = "steady"
         hook = f"{n}: {fmt(f['last'])} players today"
         card = f"Peak {fmt(f['peak'])} in {f['window_days']} days"
         vo = (f"{n} peaked at {spoken(f['last'])} players on Steam today. "
               f"Its peak in the last {f['window_days']} days was {spoken(f['peak'])}. "
-              f"Is it holding up? Tell me below.")
+              "" + ending("Underrated, or overrated?", n))
     for w in BANNED:
         if w in vo.lower() or w in hook.lower():
             raise SystemExit(f"QA: banned phrase '{w}' in script")
@@ -111,7 +116,7 @@ def build_plan(plan, days):
         hook = f"{f['name']} went from {fmt(f['peak'])} to {fmt(f['last'])} players"
         card = f"{drop:.0f}% gone"
         vo = (f"{spoken(f['peak'])} players. That was {f['name']} on Steam {f['days_since_peak']} days ago. "
-              f"Today's peak? {spoken(f['last'])}. Would you still log in? Tell me below.")
+              f"Today's peak? {spoken(f['last'])}." + ending("Dead, or just resting?", f['name']))
         F = f
     elif fmt_ == "h2h":
         a, b = facts(ids[0], days), facts(ids[1], days)
@@ -119,7 +124,7 @@ def build_plan(plan, days):
         card = f"Lead changed in {a['window_days']} days"
         vo = (f"{a['window_days']} days ago, {b['name']} had more players on Steam than {a['name']}. "
               f"Not anymore. Today's peaks: {spoken(a['last'])} to {spoken(b['last'])}. "
-              f"Which one are you playing? Tell me below.")
+              "" + ending("Which side are you on?", a['name'] + " or " + b['name']))
         F = {"a": a, "b": b, "appid": a["appid"], "last_ts": a["last_ts"]}
     elif fmt_ == "race":
         fs = [facts(x, days) for x in ids[:8]]
@@ -129,7 +134,7 @@ def build_plan(plan, days):
         card = f"Last {lead['window_days']} days"
         vo = (f"The most played games on Steam over the last {lead['window_days']} days. "
               f"Number one: {lead['name']}, peaking at {spoken(lead['peak'])} players. "
-              f"Number two: {fs[1]['name']}. Is your game on the list? Tell me below.")
+              f"Number two: {fs[1]['name']}." + ending("Who's missing from this list?", lead['name']))
         F = {"top": [{"appid": f["appid"], "name": f["name"], "peak": f["peak"]} for f in fs], "last_ts": lead["last_ts"]}
     else:
         raise SystemExit(f"unknown format {fmt_}")
@@ -151,7 +156,7 @@ def build_snapshot(rank, counts, ts):
     vo = (f"These are the most played games on Steam right now. "
           f"Number one: {n[0]}, with {spoken(counts[rank[0]])} players online. "
           f"Number two: {n[1]}, with {spoken(counts[rank[1]])}. "
-          f"Number three: {n[2]}. Is your game on the list? Tell me below.")
+          f"Number three: {n[2]}." + ending("Who's missing from this list?", n[0]))
     _gate(hook, vo)
     return {"kind": "snapshot", "hook": hook, "card": f"Live count · {when}", "vo": vo,
             "title": f"{hook} #shorts #steam #gaming",

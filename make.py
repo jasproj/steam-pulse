@@ -30,12 +30,17 @@ def ass_time(t):
     return f"{h}:{m:02d}:{t % 60:05.2f}"
 
 
-def write_ass(words, path, y=650):
+def write_ass(words, path, y=650, hook=None, hook_s=2.6):
     head = ("[Script Info]\nScriptType: v4.00+\nPlayResX: 1080\nPlayResY: 1920\n\n[V4+ Styles]\n"
-            "Format: Name, Fontname, Fontsize, PrimaryColour, OutlineColour, BackColour, Bold, Outline, Shadow, Alignment, MarginV\n"
-            "Style: Cap,DejaVu Sans,60,&H00FFFFFF,&H00000000,&H64000000,1,5,0,8,0\n\n"
+            "Format: Name, Fontname, Fontsize, PrimaryColour, OutlineColour, BackColour, Bold, BorderStyle, Outline, Shadow, Alignment, MarginV\n"
+            "Style: Cap,DejaVu Sans,60,&H00FFFFFF,&H00000000,&H64000000,1,1,5,0,8,0\n"
+            "Style: Hook,DejaVu Sans,74,&H00FFFFFF,&H003C3CE8,&H003C3CE8,1,3,16,0,5,0\n\n"
             "[Events]\nFormat: Layer, Start, End, Style, Text\n")
     lines = []
+    if hook:  # text hook (#5): big red box, first ~2.6 s; captions start after it
+        txt = "\\N".join(hook)
+        lines.append(f"Dialogue: 1,{ass_time(0)},{ass_time(hook_s)},Hook,{{\\pos(540,900)\\fad(0,150)}}{txt}")
+        words = [w for w in words if w["s"] >= hook_s - 0.2] or words
     for i in range(0, len(words), PAGE):
         pg = words[i:i + PAGE]
         end = words[i + PAGE]["s"] if i + PAGE < len(words) else pg[-1]["e"] + 0.4
@@ -43,6 +48,16 @@ def write_ass(words, path, y=650):
         lines.append(f"Dialogue: 0,{ass_time(pg[0]['s'])},{ass_time(end)},Cap,{{\\pos(540,{y})}}{text}")
     with open(path, "w") as f:
         f.write(head + "\n".join(lines) + "\n")
+
+
+def hook_lines(plan, s):
+    """Two-line on-screen text hook for the first seconds."""
+    f = s.get("facts", {})
+    if plan["format"] in ("race", "snapshot"):
+        return ["MOST PLAYED", "ON STEAM RIGHT NOW"]
+    if plan["format"] == "h2h":
+        return [f["a"]["name"][:18].upper(), "JUST PASSED " + f["b"]["name"][:14].upper()]
+    return [f.get("name", "")[:20].upper(), s["card"].upper()]
 
 
 def main():
@@ -82,7 +97,7 @@ def main():
         render_snapshot(ids, s["card"], v, dur)
     else:
         render_race(ids, a.days, s["card"], v, dur)
-    write_ass(words, f"{out}/caps.ass", CAP_Y[plan["format"]])
+    write_ass(words, f"{out}/caps.ass", CAP_Y[plan["format"]], hook_lines(plan, s))
     # Gameplay background: official Steam trailer(s) behind the chart (chart bg keyed out).
     fmap = dict(x.split(":") for x in os.environ.get("FOOTAGE_MAP", "").split(",") if ":" in x)  # samples only
     src = [int(fmap.get(str(a), a)) for a in ids]
