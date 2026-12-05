@@ -185,3 +185,49 @@ def render_ghost(appid, days, card, out, seconds):
         pk.set_alpha(1)
 
     _save(fig, update, frames, out)
+
+
+# ---------- snapshot (right now) ----------
+def latest_counts(appids):
+    """Latest logged hour's player count per app (shared timestamp)."""
+    out, ts = {}, None
+    for a in appids:
+        xs, ys = load_series(a, 2)
+        if xs:
+            out[a] = ys[-1]
+            ts = max(ts, xs[-1]) if ts else xs[-1]
+    return out, ts
+
+
+def render_snapshot(appids, card, out, seconds, top=8):
+    pal = palette()
+    counts, ts = latest_counts(appids)
+    rank = sorted(counts, key=counts.get, reverse=True)[:top]
+    names = {a: game_name(a) for a in rank}
+    fig = _fig(pal)
+    fig.text(0.07, 0.90, "Most played on Steam", color=pal[1], fontsize=30, weight="bold")
+    fig.text(0.07, 0.855, card, color=pal[3], fontsize=24, weight="bold")
+    _source(fig, pal)
+    ax = fig.add_axes([0.07, 0.20, 0.75, 0.46], facecolor=pal[0])
+    frames = int(FPS * seconds)
+    grow = int(frames * 0.45)
+    mx = counts[rank[0]]
+
+    def update(fr):
+        t = min(1, fr / grow)
+        t = 1 - (1 - t) ** 3
+        ax.clear()
+        ax.set_facecolor(pal[0])
+        vals = [counts[a] * t for a in rank]
+        ax.barh(range(len(rank)), vals, color=[pal[4] if i == 0 else pal[3] for i in range(len(rank))], height=0.72)
+        ax.invert_yaxis()
+        ax.set_xlim(0, mx * 1.05)
+        for i, a in enumerate(rank):
+            inside = vals[i] >= mx * 0.55
+            x, c = (mx * 0.02, pal[0]) if inside else (vals[i] + mx * 0.02, pal[1])
+            ax.text(x, i - 0.12, f"{i+1}. {names[a][:20]}", color=c, fontsize=15, weight="bold", va="center")
+            ax.text(x, i + 0.22, fmt(int(vals[i])), color=c, fontsize=12, va="center")
+        ax.axis("off")
+
+    _save(fig, update, frames, out)
+    return rank, counts, ts

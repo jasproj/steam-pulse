@@ -14,15 +14,15 @@ ROOT = os.path.dirname(os.path.abspath(__file__))
 for d in ("render", "script", "voice"):
     sys.path.insert(0, os.path.join(ROOT, d))
 from chart import render  # noqa: E402
-from story import build, build_plan, facts  # noqa: E402
+from story import build, build_plan, build_snapshot, facts  # noqa: E402
 from pick import pick, record  # noqa: E402
-from formats import palette, render_ghost, render_h2h, render_race  # noqa: E402
+from formats import latest_counts, palette, render_ghost, render_h2h, render_race, render_snapshot  # noqa: E402
 from chart import BG as LINE_BG  # noqa: E402
 from footage import clip, clips_concat  # noqa: E402
 from tts import voice  # noqa: E402
 
 PAGE = 3  # words per caption page
-CAP_Y = {"line": 650, "h2h": 680, "ghost": 960, "race": 540}  # px from top, per layout, clear of Shorts UI
+CAP_Y = {"line": 650, "h2h": 680, "ghost": 960, "race": 540, "snapshot": 540}  # px from top, per layout, clear of Shorts UI
 
 
 def ass_time(t):
@@ -49,13 +49,21 @@ def main():
     p = argparse.ArgumentParser()
     p.add_argument("--appid", type=int)
     p.add_argument("--auto", action="store_true", help="pick format+subject from data, record to posted.json")
+    p.add_argument("--snapshot", action="store_true", help="'most played right now' from the latest logged hour")
     p.add_argument("--days", type=int, default=14)
     p.add_argument("--fake-voice", action="store_true")
     a = p.parse_args()
 
     try:
-        plan = pick(a.days) if a.auto else {"format": "line", "appids": [a.appid]}
-        s = build_plan(plan, a.days)
+        if a.snapshot:
+            tracked = [int(k) for k in json.load(open(os.path.join(ROOT, "tracked.json")))]
+            counts, ts = latest_counts(tracked)
+            rank = sorted(counts, key=counts.get, reverse=True)[:8]
+            plan = {"format": "snapshot", "appids": rank}
+            s = build_snapshot(rank, counts, ts)
+        else:
+            plan = pick(a.days) if a.auto else {"format": "line", "appids": [a.appid]}
+            s = build_plan(plan, a.days)
     except SystemExit as e:  # not enough data / nothing eligible: skip quietly, don't fail the run
         print(f"SKIP: {e}")
         return
@@ -70,6 +78,8 @@ def main():
         render_ghost(ids[0], a.days, s["card"], v, dur)
     elif plan["format"] == "h2h":
         render_h2h(ids[0], ids[1], a.days, s["card"], v, dur)
+    elif plan["format"] == "snapshot":
+        render_snapshot(ids, s["card"], v, dur)
     else:
         render_race(ids, a.days, s["card"], v, dur)
     write_ass(words, f"{out}/caps.ass", CAP_Y[plan["format"]])

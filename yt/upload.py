@@ -18,12 +18,12 @@ from common import CHANNEL_ID, ROOT, access_token  # noqa: E402
 UPLOADS = os.path.join(ROOT, "uploads.json")
 
 
-def upload(d, publish_at=None):
+def upload(d, publish_at=None, public=False):
     meta = json.load(open(os.path.join(d, "meta.json")))
     title = meta["title"]
     if len(title) > 100:
         title = meta["hook"][:90].rstrip() + " #shorts"
-    status = {"privacyStatus": "private", "selfDeclaredMadeForKids": False, "containsSyntheticMedia": True}
+    status = {"privacyStatus": "public" if public else "private", "selfDeclaredMadeForKids": False, "containsSyntheticMedia": True}
     if publish_at:
         status["publishAt"] = publish_at
     body = {"snippet": {"title": title, "description": meta["description"] + "\n\n#shorts #steam #gaming",
@@ -53,12 +53,13 @@ def upload(d, publish_at=None):
     hist.append(rec)
     with open(UPLOADS, "w") as f:
         json.dump(hist, f, indent=1)
-    print(f"UPLOADED {rec['url']} ({'scheduled ' + publish_at if publish_at else 'private, for review'})")
+    print(f"UPLOADED {rec['url']} ({'PUBLIC' if public else ('scheduled ' + publish_at if publish_at else 'private, for review')})")
 
 
 if __name__ == "__main__":
     p = argparse.ArgumentParser()
     p.add_argument("dir")
     p.add_argument("--publish-at")
+    p.add_argument("--public", action="store_true")
     a = p.parse_args()
-    upload(a.dir, a.publish_at)
+    upload(a.dir, a.publish_at, a.public)

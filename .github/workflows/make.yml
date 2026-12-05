@@ -95,6 +95,43 @@ jobs:
           git checkout --orphan preview && git rm -rfq . && cp /tmp/pv/*.mp4 . && git add ./*.mp4
           git commit -qm "sample $(date -u +%FT%H:%MZ)" && git push -fq origin preview
 
+  now_render:
+    # [render-now]: "most played right now" from real data, real voice + footage -> branch now-video (no upload)
+    if: github.event_name == 'push' && contains(github.event.head_commit.message, '[render-now]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install -q -r requirements.txt && sudo apt-get install -y -qq ffmpeg fonts-dejavu-core >/dev/null
+      - name: render
+        env:
+          ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
+        run: python make.py --snapshot && cat "$(cat out/LATEST)/meta.json"
+      - name: push to now-video
+        run: |
+          D="$(cat out/LATEST)"; mkdir -p /tmp/nv && cp "$D"/final.mp4 "$D"/meta.json /tmp/nv/; cp names.json /tmp/nv/ 2>/dev/null || true
+          git config user.name "steam-pulse-bot"; git config user.email "steam-pulse-bot@users.noreply.github.com"
+          git checkout --orphan now-video && git rm -rfq . && cp /tmp/nv/* . && git add ./final.mp4 ./meta.json
+          git commit -qm "now $(date -u +%FT%H:%MZ)" && git push -fq origin now-video
+
+  now_publish:
+    # [publish-now]: upload the video on branch now-video to Steam Pulse as PUBLIC
+    if: github.event_name == 'push' && contains(github.event.head_commit.message, '[publish-now]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: upload public
+        env:
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+        run: |
+          mkdir -p out/now && git fetch -q origin now-video && git --work-tree=out/now checkout origin/now-video -- final.mp4 meta.json && git reset -q
+          python yt/upload.py out/now --public
+          git config user.name "steam-pulse-bot"; git config user.email "steam-pulse-bot@users.noreply.github.com"
+          git add uploads.json && git commit -qm "upload: now video (public)" && for i in 1 2 3; do git pull --rebase -q && git push -q && break; sleep 5; done
+
   make:
     if: github.event_name != 'push'
     runs-on: ubuntu-latest

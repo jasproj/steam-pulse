@@ -139,3 +139,24 @@ def build_plan(plan, days):
             "description": ("Steam concurrent players, logged hourly from the official Steam API. "
                             f"Data through {F['last_ts']} UTC. Counts are Steam only, not other platforms."),
             "facts": F, "made": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%MZ")}
+
+
+def build_snapshot(rank, counts, ts):
+    from chart import game_name
+    n = [game_name(a) for a in rank[:3]]
+    from datetime import timedelta
+    et = ts - timedelta(hours=5)  # EST (Dec: no DST)
+    when = et.strftime("%b %-d, %-I%p ET").replace("AM", "am").replace("PM", "pm")
+    hook = "The most played games on Steam right now"
+    vo = (f"These are the most played games on Steam right now. "
+          f"Number one: {n[0]}, with {spoken(counts[rank[0]])} players online. "
+          f"Number two: {n[1]}, with {spoken(counts[rank[1]])}. "
+          f"Number three: {n[2]}. Is your game on the list? Tell me below.")
+    _gate(hook, vo)
+    return {"kind": "snapshot", "hook": hook, "card": f"Live count · {when}", "vo": vo,
+            "title": f"{hook} #shorts #steam #gaming",
+            "description": (f"Steam concurrent players at {when}, from the official Steam API. "
+                            "Counts are Steam only, not other platforms."),
+            "facts": {"top": [{"appid": a, "name": game_name(a), "players": counts[a]} for a in rank],
+                      "last_ts": ts.strftime("%Y-%m-%dT%H:00Z")},
+            "made": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%MZ")}
