@@ -26,13 +26,15 @@ jobs:
       - name: hourly log for ~5h
         env:
           GH_TOKEN: ${{ github.token }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
         run: |
           git config user.name "steam-pulse-bot"; git config user.email "steam-pulse-bot@users.noreply.github.com"
           end=$(( $(date +%s) + 5*3600 + 20*60 ))
           while [ "$(date +%s)" -lt "$end" ]; do
             git pull -q --rebase || true
             python logger.py || echo "logger failed this hour"
-            git add data tracked.json
+            python yt/comments_pull.py >/dev/null || echo "comments pull failed"
+            git add data tracked.json comments COMMENTS.md
             if ! git diff --cached --quiet; then
               git commit -qm "log $(date -u +%Y-%m-%dT%H:00Z)"
               for i in 1 2 3; do git pull --rebase -q && git push -q && break; sleep 5; done
