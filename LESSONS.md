@@ -30,3 +30,4 @@ Read this before changing anything visual or scripted. Each line came from a rea
 - Every Short ends: debate question → "send this to someone who plays X" → "follow for daily Steam numbers".
 - Debate question as first comment: NOT possible via our sign-in (needs a scope device flow refuses). Post/pin manually if a Short takes off.
 - Next: repost winners (4× channel avg) with fresh numbers; weekly Studio numbers review; outlier research via YCI.
+| 14 | Store name lookup failed → voice said "App 730" | Retry lookups, cache names.json in repo, and QA gate refuses any script containing "App <id>". |

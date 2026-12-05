@@ -46,20 +46,23 @@ def game_name(appid):
     names = json.load(open(NAMES)) if os.path.exists(NAMES) else {}
     if str(appid) in names:
         return names[str(appid)]
-    name = f"App {appid}"
-    try:
-        url = f"https://store.steampowered.com/api/appdetails?appids={appid}&filters=basic"
-        req = urllib.request.Request(url, headers={"User-Agent": UA})
-        with urllib.request.urlopen(req, timeout=20) as r:
-            d = json.load(r)[str(appid)]
-        if d.get("success"):
-            name = d["data"]["name"]
-            names[str(appid)] = name
-            with open(NAMES, "w") as f:
-                json.dump(names, f, indent=1, sort_keys=True)
-    except Exception as e:  # noqa: BLE001
-        print(f"WARN name lookup {appid}: {e}")
-    return name
+    import time
+    url = f"https://store.steampowered.com/api/appdetails?appids={appid}&filters=basic"
+    for i in range(4):  # store API rate-limits; retry before giving up
+        try:
+            req = urllib.request.Request(url, headers={"User-Agent": UA})
+            with urllib.request.urlopen(req, timeout=20) as r:
+                d = json.load(r)[str(appid)]
+            if d.get("success"):
+                names[str(appid)] = d["data"]["name"]
+                with open(NAMES, "w") as f:
+                    json.dump(names, f, indent=1, sort_keys=True)
+                return names[str(appid)]
+            break
+        except Exception as e:  # noqa: BLE001
+            print(f"WARN name lookup {appid} try {i+1}: {e}")
+            time.sleep(3 * (i + 1))
+    return f"App {appid}"
 
 
 def load_series(appid, days):

@@ -77,9 +77,7 @@ def build(f):
         vo = (f"{n} peaked at {spoken(f['last'])} players on Steam today. "
               f"Its peak in the last {f['window_days']} days was {spoken(f['peak'])}. "
               "" + ending("Underrated, or overrated?", n))
-    for w in BANNED:
-        if w in vo.lower() or w in hook.lower():
-            raise SystemExit(f"QA: banned phrase '{w}' in script")
+    _gate(hook, vo)
     return {
         "kind": kind, "hook": hook, "card": card, "vo": vo,
         "title": f"{hook} #shorts #steam #gaming",
@@ -99,7 +97,10 @@ if __name__ == "__main__":
 
 
 def _gate(*texts):
+    import re
     for t in texts:
+        if re.search(r"\bApp \d+", t):
+            raise SystemExit("QA: a game name failed to load (\"App <id>\"); not making this Short")
         for w in BANNED:
             if w in t.lower():
                 raise SystemExit(f"QA: banned phrase '{w}' in script")

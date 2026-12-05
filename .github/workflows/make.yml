@@ -115,6 +115,7 @@ jobs:
           git config user.name "steam-pulse-bot"; git config user.email "steam-pulse-bot@users.noreply.github.com"
           git checkout --orphan now-video && git rm -rfq . && cp /tmp/nv/* . && git add ./final.mp4 ./meta.json
           git commit -qm "now $(date -u +%FT%H:%MZ)" && git push -fq origin now-video
+          git checkout -q main && cp /tmp/nv/names.json . 2>/dev/null && git add names.json && git commit -qm "names cache" && for i in 1 2 3; do git pull --rebase -q origin main && git push -q origin main && break; sleep 5; done || true
 
   now_publish:
     # [publish-now]: upload the video on branch now-video to Steam Pulse as PUBLIC
