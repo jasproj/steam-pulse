@@ -157,7 +157,7 @@ def build_snapshot(rank, counts, ts):
     vo = (f"These are the most played games on Steam right now. "
           f"Number one: {n[0]}, with {spoken(counts[rank[0]])} players online. "
           f"Number two: {n[1]}, with {spoken(counts[rank[1]])}. "
-          f"Number three: {n[2]}." + ending("Who's missing from this list?", n[0]))
+          f"Number three: {n[2]}, with {spoken(counts[rank[2]])}." + ending("Who's missing from this list?", n[0]))
     _gate(hook, vo)
     return {"kind": "snapshot", "hook": hook, "card": f"Live count · {when}", "vo": vo,
             "title": f"Most played games on Steam right now ({et.strftime('%b %-d')}) #shorts #steam #gaming",

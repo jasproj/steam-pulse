@@ -36,3 +36,7 @@ Read this before changing anything visual or scripted. Each line came from a rea
 - Studio replies post as the browser's active YouTube identity, not the channel that owns the video.
 - Two replies went out as @jasond9467 (personal) instead of @steampulsehq.
 - Fix: before any reply, switch account to Steam Pulse (avatar menu > Switch account), then confirm the reply shows @steampulsehq.
+
+## 16. Bars didn't sync with the voice; #3 had no number (Dec 7)
+- All 8 bars grew at once; VO said #1 and #2 counts but not #3.
+- Fix: each bar reveals on its "Number one/two/three" word timing; #4-8 roll in after; VO reads #3's count.

@@ -199,7 +199,7 @@ def latest_counts(appids):
     return out, ts
 
 
-def render_snapshot(appids, card, out, seconds, top=8):
+def render_snapshot(appids, card, out, seconds, top=8, reveal=None):
     pal = palette()
     counts, ts = latest_counts(appids)
     rank = sorted(counts, key=counts.get, reverse=True)[:top]
@@ -210,19 +210,29 @@ def render_snapshot(appids, card, out, seconds, top=8):
     _source(fig, pal)
     ax = fig.add_axes([0.07, 0.20, 0.75, 0.46], facecolor=pal[0])
     frames = int(FPS * seconds)
-    grow = int(frames * 0.45)
     mx = counts[rank[0]]
+    # start time (s) per bar: #1-#3 on their spoken cue, #4+ staggered right after #3
+    r = list(reveal or [])
+    base = [0.6, 2.0, 3.4]
+    st = [(r[i] if i < len(r) and r[i] is not None else base[i]) for i in range(3)]
+    st += [st[2] + 1.4 + 0.3 * k for k in range(len(rank) - 3)]
+    GROW = 0.9
 
     def update(fr):
-        t = min(1, fr / grow)
-        t = 1 - (1 - t) ** 3
+        sec = fr / FPS
         ax.clear()
         ax.set_facecolor(pal[0])
-        vals = [counts[a] * t for a in rank]
+        vals = []
+        for i in range(len(rank)):
+            t = min(1, max(0, (sec - st[i]) / GROW))
+            vals.append(counts[rank[i]] * (1 - (1 - t) ** 3))
         ax.barh(range(len(rank)), vals, color=[pal[4] if i == 0 else pal[3] for i in range(len(rank))], height=0.72)
         ax.invert_yaxis()
+        ax.set_ylim(len(rank) - 0.5, -0.5)
         ax.set_xlim(0, mx * 1.05)
         for i, a in enumerate(rank):
+            if sec < st[i]:
+                continue
             inside = vals[i] >= mx * 0.55
             x, c = (mx * 0.02, pal[0]) if inside else (vals[i] + mx * 0.02, pal[1])
             ax.text(x, i - 0.12, f"{i+1}. {names[a][:20]}", color=c, fontsize=15, weight="bold", va="center")

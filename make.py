@@ -104,7 +104,14 @@ def main():
     elif plan["format"] == "h2h":
         render_h2h(ids[0], ids[1], a.days, s["card"], v, dur)
     elif plan["format"] == "snapshot":
-        render_snapshot(ids, s["card"], v, dur)
+        # each bar "types in" when its rank is spoken; the rest roll in after #3
+        cue = {}
+        for i, w in enumerate(words[:-1]):
+            if w["w"].lower().strip(".,:") == "number":
+                k = words[i + 1]["w"].lower().strip(".,:")
+                cue[{"one": 0, "two": 1, "three": 2}.get(k, -1)] = w["s"]
+        reveal = [cue.get(i) for i in range(3)]
+        render_snapshot(ids, s["card"], v, dur, reveal=reveal)
     else:
         render_race(ids, a.days, s["card"], v, dur)
     write_ass(words, f"{out}/caps.ass", CAP_Y[plan["format"]], hook_lines(plan, s))
