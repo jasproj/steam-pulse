@@ -40,3 +40,7 @@ Read this before changing anything visual or scripted. Each line came from a rea
 ## 16. Bars didn't sync with the voice; #3 had no number (Dec 7)
 - All 8 bars grew at once; VO said #1 and #2 counts but not #3.
 - Fix: each bar reveals on its "Number one/two/three" word timing; #4-8 roll in after; VO reads #3's count.
+
+## 17. Trailer text/HUD fought our headers and small labels (Dec 7)
+- CS2 trailer's "FIRST HALF / Starting as Terrorists" sat behind our title; small counts were hard to read on bright footage.
+- Fix: extra black@0.42 band behind the header+chart zone (y 230-1650); footage stays bright top and bottom.
