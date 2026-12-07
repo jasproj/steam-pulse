@@ -35,7 +35,7 @@ jobs:
             git pull -q --rebase || true
             python logger.py || echo "logger failed this hour"
             python yt/comments_pull.py >/dev/null || echo "comments pull failed"
-            git add data tracked.json comments COMMENTS.md
+            git add data tracked.json; git add comments COMMENTS.md 2>/dev/null || true
             if ! git diff --cached --quiet; then
               git commit -qm "log $(date -u +%Y-%m-%dT%H:00Z)"
               for i in 1 2 3; do git pull --rebase -q && git push -q && break; sleep 5; done
