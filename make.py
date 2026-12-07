@@ -69,19 +69,27 @@ def main():
     p.add_argument("--fake-voice", action="store_true")
     a = p.parse_args()
 
+    def snapshot():
+        tracked = [int(k) for k in json.load(open(os.path.join(ROOT, "tracked.json")))]
+        counts, ts = latest_counts(tracked)
+        from chart import game_name
+        rank = [x for x in sorted(counts, key=counts.get, reverse=True)[:20]
+                if not game_name(x).startswith("App ")][:8]  # never show an unnamed game
+        return {"format": "snapshot", "appids": rank}, build_snapshot(rank, counts, ts)
+
     try:
         if a.snapshot:
-            tracked = [int(k) for k in json.load(open(os.path.join(ROOT, "tracked.json")))]
-            counts, ts = latest_counts(tracked)
-            from chart import game_name
-            rank = [a for a in sorted(counts, key=counts.get, reverse=True)[:20]
-                    if not game_name(a).startswith("App ")][:8]  # never show an unnamed game
-            plan = {"format": "snapshot", "appids": rank}
-            s = build_snapshot(rank, counts, ts)
+            plan, s = snapshot()
         else:
-            plan = pick(a.days) if a.auto else {"format": "line", "appids": [a.appid]}
-            s = build_plan(plan, a.days)
-    except SystemExit as e:  # not enough data / nothing eligible: skip quietly, don't fail the run
+            try:
+                plan = pick(a.days) if a.auto else {"format": "line", "appids": [a.appid]}
+                s = build_plan(plan, a.days)
+            except SystemExit as e:
+                if not a.auto:
+                    raise
+                print(f"no story ({e}); falling back to 'most played right now'")
+                plan, s = snapshot()
+    except SystemExit as e:  # not enough data: skip quietly, don't fail the run
         print(f"SKIP: {e}")
         return
     out = os.path.join(ROOT, "out", f"{plan['format']}-{plan['appids'][0]}")
