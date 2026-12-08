@@ -44,3 +44,7 @@ Read this before changing anything visual or scripted. Each line came from a rea
 ## 17. Trailer text/HUD fought our headers and small labels (Dec 7)
 - CS2 trailer's "FIRST HALF / Starting as Terrorists" sat behind our title; small counts were hard to read on bright footage.
 - Fix: extra black@0.42 band behind the header+chart zone (y 230-1650); footage stays bright top and bottom.
+
+## 18. Short bars put their label outside the bar (Dec 8)
+- #1/#2 had text inside the bar; #3+ text floated to the right. Looked broken.
+- Fix: full-width dark track on every row; label always inside at left, white with black stroke.

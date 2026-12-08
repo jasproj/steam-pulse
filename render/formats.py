@@ -1,3 +1,4 @@
+from matplotlib import patheffects
 #!/usr/bin/env python3
 """Extra Short formats. Each renders a 1080x1920 H.264 mp4 of `seconds` length.
 
@@ -226,17 +227,20 @@ def render_snapshot(appids, card, out, seconds, top=8, reveal=None):
         for i in range(len(rank)):
             t = min(1, max(0, (sec - st[i]) / GROW))
             vals.append(counts[rank[i]] * (1 - (1 - t) ** 3))
+        shown = [i for i in range(len(rank)) if sec >= st[i]]
+        # full-width track per row so every label sits inside a bar, like #1 and #2
+        ax.barh(shown, [mx] * len(shown), color="black", alpha=0.45, height=0.72)
         ax.barh(range(len(rank)), vals, color=[pal[4] if i == 0 else pal[3] for i in range(len(rank))], height=0.72)
         ax.invert_yaxis()
         ax.set_ylim(len(rank) - 0.5, -0.5)
-        ax.set_xlim(0, mx * 1.05)
+        ax.set_xlim(0, mx * 1.02)
         for i, a in enumerate(rank):
             if sec < st[i]:
                 continue
-            inside = vals[i] >= mx * 0.55
-            x, c = (mx * 0.02, pal[0]) if inside else (vals[i] + mx * 0.02, pal[1])
-            ax.text(x, i - 0.12, f"{i+1}. {names[a][:20]}", color=c, fontsize=15, weight="bold", va="center")
-            ax.text(x, i + 0.22, fmt(int(vals[i])), color=c, fontsize=12, va="center")
+            x, c = mx * 0.02, "white"
+            fx = [patheffects.withStroke(linewidth=4, foreground="black")]
+            ax.text(x, i - 0.12, f"{i+1}. {names[a][:24]}", color=c, fontsize=15, weight="bold", va="center", path_effects=fx)
+            ax.text(x, i + 0.22, fmt(int(vals[i])), color=c, fontsize=12, va="center", path_effects=fx)
         ax.axis("off")
 
     _save(fig, update, frames, out)
