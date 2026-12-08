@@ -174,7 +174,7 @@ jobs:
           ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
         run: |
           if [ -n "$ELEVENLABS_API_KEY" ]; then python make.py --auto; else echo "no ElevenLabs key: silent voice"; python make.py --auto --fake-voice; fi
-      - name: upload to YouTube (public: auto-publish, approved by Jason Dec 8)
+      - name: upload to YouTube (public, auto-publish approved by Jason Dec 8)
         if: hashFiles('out/LATEST') != '' && hashFiles('yt_token.enc') != ''
         env:
           YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
