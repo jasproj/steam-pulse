@@ -48,3 +48,7 @@ Read this before changing anything visual or scripted. Each line came from a rea
 ## 18. Short bars put their label outside the bar (Dec 8)
 - #1/#2 had text inside the bar; #3+ text floated to the right. Looked broken.
 - Fix: full-width dark track on every row; label always inside at left, white with black stroke.
+
+## 19. Review mode hid every new Short (Dec 8)
+- Daily Shorts uploaded PRIVATE; Jason saw only 2 public videos for 3 days.
+- Fix: daily make now uploads PUBLIC (approved Dec 8). Guard: max one auto Short per ET day (cron fires late, loop also dispatches).
