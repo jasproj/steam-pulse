@@ -130,6 +130,8 @@ jobs:
         run: |
           mkdir -p out/now && git fetch -q origin now-video && git --work-tree=out/now checkout origin/now-video -- final.mp4 meta.json && git reset -q
           python yt/upload.py out/now --public
+          PUB=$(git log -1 --format=%B | grep -oP '\[public:\K[\w,-]+' | tr ',' ' ' || true)
+          if [ -n "$PUB" ]; then python yt/make_public.py $PUB; fi
           OLD=$(git log -1 --format=%B | grep -oP '\[delete:\K[\w-]+' || true)
           if [ -n "$OLD" ]; then python yt/delete.py "$OLD"; fi
           git config user.name "steam-pulse-bot"; git config user.email "steam-pulse-bot@users.noreply.github.com"
@@ -172,11 +174,11 @@ jobs:
           ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
         run: |
           if [ -n "$ELEVENLABS_API_KEY" ]; then python make.py --auto; else echo "no ElevenLabs key: silent voice"; python make.py --auto --fake-voice; fi
-      - name: upload to YouTube (private, review mode)
+      - name: upload to YouTube (public: auto-publish, approved by Jason Dec 8)
         if: hashFiles('out/LATEST') != '' && hashFiles('yt_token.enc') != ''
         env:
           YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
-        run: python yt/upload.py "$(cat out/LATEST)"
+        run: python yt/upload.py "$(cat out/LATEST)" --public
       - uses: actions/upload-artifact@v4
         if: hashFiles('out/LATEST') != ''
         with:
