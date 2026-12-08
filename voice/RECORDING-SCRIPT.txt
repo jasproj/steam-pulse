@@ -1,13 +1,4 @@
 Steam Pulse - Voice Clone Script
-Read this out loud into your iPhone (Voice Memos). About 2-3 minutes total.
-|
-HOW TO RECORD
-- Quiet room: closet or car works great. No fan, no TV, no music.
-- Phone 6-8 inches from your mouth, slightly to the side.
-- Go BIG. Over-the-top energy, like you're hyping a fight. The clone copies exactly what you give it.
-- Pause 1-2 seconds between lines. Mess up? Pause, then redo the line. I'll trim it.
-- Then: ElevenLabs > Voices > Add voice > Instant Voice Clone > upload the memo > tick the consent box. Tell me when it's in.
-|
 PART 1 - HYPE (loud, punchy)
 This is Steam Pulse, and these numbers are INSANE.
 Counter-Strike 2 just hit ONE POINT TWO MILLION players. Right now. On a Tuesday.
