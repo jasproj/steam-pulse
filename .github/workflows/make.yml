@@ -174,6 +174,7 @@ jobs:
           ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
         run: |
           # one auto Short per ET day: cron fires late/twice and loop.yml also dispatches
+          git pull -q --rebase origin main || git pull -q origin main  # queued runs checked out a stale uploads.json -> double post Dec 9
           TODAY=$(TZ=America/New_York date +%F)
           if python3 -c "import json,sys;from datetime import datetime,timedelta;u=json.load(open('uploads.json'));sys.exit(0 if any(x.get('dir','')!='now' and (datetime.strptime(x['uploaded'][:16],'%Y-%m-%dT%H:%M')-timedelta(hours=5)).strftime('%Y-%m-%d')=='$TODAY' for x in u) else 1)"; then echo "already posted today ($TODAY ET)"; exit 0; fi
           if [ -n "$ELEVENLABS_API_KEY" ]; then python make.py --auto; else echo "no ElevenLabs key: silent voice"; python make.py --auto --fake-voice; fi

@@ -52,3 +52,7 @@ Read this before changing anything visual or scripted. Each line came from a rea
 ## 19. Review mode hid every new Short (Dec 8)
 - Daily Shorts uploaded PRIVATE; Jason saw only 2 public videos for 3 days.
 - Fix: daily make now uploads PUBLIC (approved Dec 8). Guard: max one auto Short per ET day (cron fires late, loop also dispatches).
+
+## 20. Same Short posted twice (Dec 9)
+- Two make runs queued; the 2nd checked out the commit from before the 1st recorded its upload, so the one-per-day guard passed.
+- Fix: git pull right before the guard.
