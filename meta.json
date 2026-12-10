@@ -1,0 +1,50 @@
+{
+ "vo": "24 players. At 10 A M Eastern, Team Fortress 2 led Slay the Spire 2, 107,412 to 107,388. 2 hours earlier, Slay the Spire 2 was ahead by 4,482. That's a photo finish, not a win. These two swapped the lead 8 times in 7 days. My call: Team Fortress 2 leads at 10 A M Eastern tomorrow. Subscribe for the result.",
+ "card": "PHOTO FINISH",
+ "title": "Team Fortress 2 led Slay the Spire 2 by 24 players on Steam",
+ "description": "Steam concurrent players, hourly snapshots (Steam only).\nDec 10, 8 AM ET: Slay the Spire 2 106,413 vs Team Fortress 2 101,931\nDec 10, 10 AM ET: Team Fortress 2 107,412 vs Slay the Spire 2 107,388\nLead changes in our data: 8 in 7 days. At 10 AM ET, Team Fortress 2 led on 2 of 4 days.\n\nC-001: Team Fortress 2 leads Slay the Spire 2 at 10 AM ET on Dec 11. Graded on that hourly snapshot. Missing data = void. Record: CALLS 0-0.\n\nNarration: AI voice. Charts and calls: Steam Pulse. Footage: official Steam store trailers. Not affiliated with Valve.",
+ "hook": [
+  "24 PLAYERS",
+  "APART"
+ ],
+ "seg": "PHOTO FINISH",
+ "footer": "STEAM ONLY \u00b7 concurrent players \u00b7 hourly snapshots \u00b7 Dec 10 \u00b7 8\u201310 AM ET",
+ "pinned": "C-001: Team Fortress 2 leads Slay the Spire 2 at 10 AM ET on Dec 11. Graded on that hourly Steam snapshot; missing data = void. Record: CALLS 0-0. Your pick: Team Fortress 2 or Slay the Spire 2?",
+ "facts": {
+  "kind": "photo",
+  "leader": 440,
+  "trailer": 2868840,
+  "t0": "2026-12-10T13:00:00+00:00",
+  "t1": "2026-12-10T15:00:00+00:00",
+  "gap0": 4482,
+  "gap1": 24,
+  "flips": 8,
+  "days": 7,
+  "call_leader": 440,
+  "call_hour_et": 10,
+  "habit": "2 of 4",
+  "t0_label": "Dec 10, 8 AM ET",
+  "t1_label": "Dec 10, 10 AM ET"
+ },
+ "announces": null,
+ "call": {
+  "id": "C-001",
+  "leader": 440,
+  "trailer": 2868840,
+  "deadline": "2026-12-11T15:00Z",
+  "text": "Team Fortress 2 leads Slay the Spire 2 at 10 AM ET on Dec 11",
+  "line1": "Team Fortress 2",
+  "line2": "leads Dec 11 \u00b7 10 AM ET",
+  "made_from": "2026-12-10T15:00:00+00:00"
+ },
+ "plan": {
+  "format": "duel",
+  "appids": [
+   440,
+   2868840
+  ]
+ },
+ "duration_s": 28.09,
+ "synthetic_voice": true,
+ "footage": true
+}
