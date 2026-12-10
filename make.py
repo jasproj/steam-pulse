@@ -191,11 +191,11 @@ def main():
         cmd = ["ffmpeg", "-y", "-loglevel", "error", "-i", f"{out}/chart.mp4", "-i", f"{out}/vo.mp3",
                "-vf", f"ass={out}/caps.ass", *enc]
     subprocess.run(cmd, check=True)
-    with open(f"{out}/meta.json", "w") as f:
-        call = s.get("call")
+    call = s.get("call")
     if call:  # logged to calls.json by yt/upload.py only after a successful upload
         call = {**call, "deadline": call["deadline"].strftime("%Y-%m-%dT%H:00Z"), "made_from": s["facts"]["t1"]}
-    json.dump({**{k: v for k, v in s.items() if k != "call"}, "call": call, "plan": plan, "duration_s": round(dur, 2), "synthetic_voice": True, "footage": bool(fp)}, f, indent=1)
+    with open(f"{out}/meta.json", "w") as f:
+        json.dump({**{k: v for k, v in s.items() if k != "call"}, "call": call, "plan": plan, "duration_s": round(dur, 2), "synthetic_voice": True, "footage": bool(fp)}, f, indent=1)
     if a.auto or plan["format"] == "duel":
         record(plan)
     with open(os.path.join(ROOT, "out", "LATEST"), "w") as f:
