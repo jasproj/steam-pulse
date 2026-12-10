@@ -245,3 +245,64 @@ def render_snapshot(appids, card, out, seconds, top=8, reveal=None):
 
     _save(fig, update, frames, out)
     return rank, counts, ts
+
+
+# ---------- duel (photo finish / takeover) ----------
+def render_duel(d, names, seg, call, rec, footer, out, seconds, cues):
+    """Two bars at two hourly snapshots. d = hourly.story() dict. cues = {"earlier": s, "back": s, "call": s}.
+    Order: latest snapshot (claim) -> earlier snapshot -> latest again -> call card. Chart-led; trailer shows behind."""
+    pal = palette()
+    L, T = d["leader"], d["trailer"]
+    fx = [patheffects.withStroke(linewidth=5, foreground="black")]
+    fig = _fig(pal)
+    fig.text(0.07, 0.855, seg, color=pal[3], fontsize=22, weight="bold")
+    chip = fig.text(0.93, 0.855, rec, color=pal[1], fontsize=20, weight="bold", ha="right",
+                    bbox=dict(boxstyle="round,pad=0.35", fc="black", ec=pal[3], lw=2, alpha=0.75))
+    when = fig.text(0.07, 0.805, "", color=pal[1], fontsize=30, weight="bold")
+    gap = fig.text(0.5, 0.47, "", color=pal[4], fontsize=60, weight="bold", ha="center")
+    gap_sub = fig.text(0.5, 0.435, "", color=pal[1], fontsize=20, ha="center")
+    fig.text(0.07, 0.165, footer, color=pal[1], fontsize=13, weight="bold")
+    ax = fig.add_axes([0.07, 0.50, 0.86, 0.13], facecolor=pal[0])
+    card = [fig.text(0.5, y, "", color=c, fontsize=s, weight="bold", ha="center", path_effects=fx)
+            for y, c, s in ((0.40, pal[3], 26), (0.35, pal[1], 30), (0.31, pal[1], 30), (0.26, pal[2], 20))]
+    frames = int(FPS * seconds)
+    mx = max(list(d["v0"].values()) + list(d["v1"].values()))
+    e, b, c = cues.get("earlier", seconds * 0.35), cues.get("back", seconds * 0.6), cues.get("call", seconds * 0.78)
+
+    def state(sec):
+        if e <= sec < b:
+            return d["v0"], d["t0_label"], d["gap0"], T
+        return d["v1"], d["t1_label"], d["gap1"], L
+
+    prev = {"v": None, "since": 0.0}
+
+    def update(fr):
+        sec = fr / FPS
+        v, lab, g, lead = state(sec)
+        if prev["v"] is not v:
+            prev.update(v=v, since=sec, old=prev.get("cur", v))
+        t = min(1, (sec - prev["since"]) / 0.6)
+        ease = 1 - (1 - t) ** 3
+        cur = {k: prev["old"][k] + (v[k] - prev["old"][k]) * ease for k in (L, T)}
+        prev["cur"] = cur
+        ax.clear()
+        ax.set_facecolor(pal[0])
+        order = [L, T]
+        ax.barh([0, 1], [mx, mx], color="black", alpha=0.45, height=0.78)
+        ax.barh([0, 1], [cur[L], cur[T]], color=[pal[3] if lead == L else pal[2], pal[3] if lead == T else pal[2]], height=0.78)
+        ax.set_ylim(1.5, -0.5)
+        ax.set_xlim(0, mx * 1.02)
+        for i, k in enumerate(order):
+            ax.text(mx * 0.02, i, f"{names[k][:22]}   {int(cur[k]):,}", color="white", fontsize=19,
+                    weight="bold", va="center", path_effects=fx)
+        ax.axis("off")
+        when.set_text(lab)
+        oncard = sec >= c
+        gap.set_text("" if oncard else f"{g:,}")
+        gap_sub.set_text("" if oncard else f"players apart · {names[lead][:18]} ahead")
+        lines = [f"THE CALL · {call['id']}", call["line1"], call["line2"], "result on this channel"] if oncard else [""] * 4
+        for a, s in zip(card, lines):
+            a.set_text(s)
+            a.set_bbox(dict(fc="black", ec="none", alpha=0.6, pad=8) if s else None)
+
+    _save(fig, update, frames, out)

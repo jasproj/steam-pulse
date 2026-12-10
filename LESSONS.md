@@ -56,3 +56,8 @@ Read this before changing anything visual or scripted. Each line came from a rea
 ## 20. Same Short posted twice (Dec 9)
 - Two make runs queued; the 2nd checked out the commit from before the 1st recorded its upload, so the one-per-day guard passed.
 - Fix: git pull right before the guard.
+
+## 21. Panel round 3 build (Dec 10)
+- New: hourly rivalries (PHOTO FINISH / 8 AM TAKEOVER) from adjacent-hour lead changes; times always "at X ET".
+- Calls ledger (calls.json): call logged only after upload; graded W/L/VOID on the deadline snapshot; record starts 0-0.
+- Gap < 5,000 = "photo finish, not a win". No causes, no regions.

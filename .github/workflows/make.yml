@@ -108,7 +108,10 @@ jobs:
       - name: render
         env:
           ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
-        run: python make.py --snapshot && cat "$(cat out/LATEST)/meta.json"
+        run: |
+          DUEL=$(git log -1 --format=%B | grep -oP '\[duel:\K[\d,]+' || true)
+          if [ -n "$DUEL" ]; then python make.py --duel "$DUEL"; else python make.py --snapshot; fi
+          cat "$(cat out/LATEST)/meta.json"
       - name: push to now-video
         run: |
           D="$(cat out/LATEST)"; mkdir -p /tmp/nv && cp "$D"/final.mp4 "$D"/meta.json /tmp/nv/; cp names.json /tmp/nv/ 2>/dev/null || true
@@ -135,7 +138,7 @@ jobs:
           OLD=$(git log -1 --format=%B | grep -oP '\[delete:\K[\w-]+' || true)
           if [ -n "$OLD" ]; then python yt/delete.py "$OLD"; fi
           git config user.name "steam-pulse-bot"; git config user.email "steam-pulse-bot@users.noreply.github.com"
-          git add uploads.json && git commit -qm "upload: now video (public)" && for i in 1 2 3; do git pull --rebase -q && git push -q && break; sleep 5; done
+          git add uploads.json; git add calls.json 2>/dev/null; git commit -qm "upload: now video (public)" && for i in 1 2 3; do git pull --rebase -q && git push -q && break; sleep 5; done
 
   branding:
     # [branding]: set channel banner from brand/banner.png via API
@@ -192,7 +195,7 @@ jobs:
       - name: commit state
         run: |
           git config user.name "steam-pulse-bot"; git config user.email "steam-pulse-bot@users.noreply.github.com"
-          git add -f posted.json usage.json names.json uploads.json 2>/dev/null || true
+          git add -f posted.json usage.json names.json uploads.json calls.json 2>/dev/null || true
           git diff --cached --quiet && exit 0
           git commit -m "make: $(date -u +%F) state"
           for i in 1 2 3; do git pull --rebase -q && git push -q && break; sleep 5; done

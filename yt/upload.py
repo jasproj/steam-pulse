@@ -53,6 +53,13 @@ def upload(d, publish_at=None, public=False):
     hist.append(rec)
     with open(UPLOADS, "w") as f:
         json.dump(hist, f, indent=1)
+    if meta.get("call"):  # the call is public record only once its Short is live
+        sys.path.insert(0, os.path.join(ROOT, "script"))
+        import calls as ledger
+        ledger.log_published(meta["call"], res["id"])
+        if meta.get("announces"):
+            ledger.mark_announced(meta["announces"])
+        print(f"CALL LOGGED: {meta['call']['id']} {meta['call']['text']}")
     import subprocess
     subprocess.run([sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), "comment.py"), d, res["id"]])
     print(f"UPLOADED {rec['url']} ({'PUBLIC' if public else ('scheduled ' + publish_at if publish_at else 'private, for review')})")
