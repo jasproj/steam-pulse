@@ -7,9 +7,13 @@
   "text": "Team Fortress 2 leads Slay the Spire 2 at 10 AM ET on Dec 11",
   "made_at_utc": "2026-12-10T17:52Z",
   "made_from": "2026-12-10T15:00:00+00:00",
-  "result": "OPEN",
-  "actual": null,
-  "short": "TF-bCJI4zQw"
+  "result": "W",
+  "actual": {
+   "440": 112432,
+   "2868840": 104635
+  },
+  "short": "TF-bCJI4zQw",
+  "announced": true
  },
  {
   "id": "C-002",
@@ -22,5 +26,17 @@
   "result": "OPEN",
   "actual": null,
   "short": "Xi129ae90X8"
+ },
+ {
+  "id": "C-003",
+  "leader": 440,
+  "trailer": 1172470,
+  "deadline_utc": "2026-12-13T18:00Z",
+  "text": "Team Fortress 2 leads Apex Legends\u2122 at 1 PM ET on Dec 13",
+  "made_at_utc": "2026-12-12T06:46Z",
+  "made_from": "2026-12-11T18:00:00+00:00",
+  "result": "OPEN",
+  "actual": null,
+  "short": "9Ln1v5dV0nc"
  }
 ]
