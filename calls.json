@@ -23,9 +23,13 @@
   "text": "Bongo Cat leads PUBG: BATTLEGROUNDS at 9 PM ET on Dec 12",
   "made_at_utc": "2026-12-11T06:49Z",
   "made_from": "2026-12-11T02:00:00+00:00",
-  "result": "OPEN",
-  "actual": null,
-  "short": "Xi129ae90X8"
+  "result": "W",
+  "actual": {
+   "3419430": 185420,
+   "578080": 170779
+  },
+  "short": "Xi129ae90X8",
+  "announced": true
  },
  {
   "id": "C-003",
@@ -38,5 +42,17 @@
   "result": "OPEN",
   "actual": null,
   "short": "9Ln1v5dV0nc"
+ },
+ {
+  "id": "C-004",
+  "leader": 578080,
+  "trailer": 3419430,
+  "deadline_utc": "2026-12-15T03:00Z",
+  "text": "PUBG: BATTLEGROUNDS leads Bongo Cat at 10 PM ET on Dec 14",
+  "made_at_utc": "2026-12-13T05:24Z",
+  "made_from": "2026-12-13T03:00:00+00:00",
+  "result": "OPEN",
+  "actual": null,
+  "short": "d8Fo-182KKA"
  }
 ]
