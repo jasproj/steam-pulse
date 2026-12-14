@@ -39,9 +39,13 @@
   "text": "Team Fortress 2 leads Apex Legends\u2122 at 1 PM ET on Dec 13",
   "made_at_utc": "2026-12-12T06:46Z",
   "made_from": "2026-12-11T18:00:00+00:00",
-  "result": "OPEN",
-  "actual": null,
-  "short": "9Ln1v5dV0nc"
+  "result": "W",
+  "actual": {
+   "440": 116627,
+   "1172470": 78109
+  },
+  "short": "9Ln1v5dV0nc",
+  "announced": true
  },
  {
   "id": "C-004",
@@ -54,5 +58,17 @@
   "result": "OPEN",
   "actual": null,
   "short": "d8Fo-182KKA"
+ },
+ {
+  "id": "C-005",
+  "leader": 3240220,
+  "trailer": 2868840,
+  "deadline_utc": "2026-12-15T20:00Z",
+  "text": "Grand Theft Auto V Enhanced leads Slay the Spire 2 at 3 PM ET on Dec 15",
+  "made_at_utc": "2026-12-14T13:26Z",
+  "made_from": "2026-12-13T20:00:00+00:00",
+  "result": "OPEN",
+  "actual": null,
+  "short": "a37k8UryUWk"
  }
 ]
