@@ -71,9 +71,13 @@
   "text": "Grand Theft Auto V Enhanced leads Slay the Spire 2 at 3 PM ET on Dec 15",
   "made_at_utc": "2026-12-14T13:26Z",
   "made_from": "2026-12-13T20:00:00+00:00",
-  "result": "OPEN",
-  "actual": null,
-  "short": "a37k8UryUWk"
+  "result": "L",
+  "actual": {
+   "3240220": 45123,
+   "2868840": 49258
+  },
+  "short": "a37k8UryUWk",
+  "announced": true
  },
  {
   "id": "C-006",
@@ -86,5 +90,17 @@
   "result": "OPEN",
   "actual": null,
   "short": "XiXlvpKLRio"
+ },
+ {
+  "id": "C-007",
+  "leader": 578080,
+  "trailer": 3419430,
+  "deadline_utc": "2026-12-17T05:00Z",
+  "text": "PUBG: BATTLEGROUNDS leads Bongo Cat at 12 AM ET on Dec 17",
+  "made_at_utc": "2026-12-16T06:48Z",
+  "made_from": "2026-12-16T05:00:00+00:00",
+  "result": "OPEN",
+  "actual": null,
+  "short": "MRqO1V54SHo"
  }
 ]
