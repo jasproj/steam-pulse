@@ -87,9 +87,13 @@
   "text": "Apex Legends\u2122 leads Team Fortress 2 at 11 AM ET on Dec 16",
   "made_at_utc": "2026-12-15T11:00Z",
   "made_from": "2026-12-14T16:00:00+00:00",
-  "result": "OPEN",
-  "actual": null,
-  "short": "XiXlvpKLRio"
+  "result": "L",
+  "actual": {
+   "1172470": 96717,
+   "440": 105399
+  },
+  "short": "XiXlvpKLRio",
+  "announced": true
  },
  {
   "id": "C-007",
@@ -99,8 +103,23 @@
   "text": "PUBG: BATTLEGROUNDS leads Bongo Cat at 12 AM ET on Dec 17",
   "made_at_utc": "2026-12-16T06:48Z",
   "made_from": "2026-12-16T05:00:00+00:00",
+  "result": "W",
+  "actual": {
+   "578080": 233931,
+   "3419430": 190432
+  },
+  "short": "MRqO1V54SHo"
+ },
+ {
+  "id": "C-008",
+  "leader": 4262460,
+  "trailer": 3419430,
+  "deadline_utc": "2026-12-18T13:00Z",
+  "text": "ROB RUN leads Bongo Cat at 8 AM ET on Dec 18",
+  "made_at_utc": "2026-12-17T13:26Z",
+  "made_from": "2026-12-17T13:00:00+00:00",
   "result": "OPEN",
   "actual": null,
-  "short": "MRqO1V54SHo"
+  "short": "KJLRWiIM4Uw"
  }
 ]
