@@ -108,7 +108,8 @@
    "578080": 233931,
    "3419430": 190432
   },
-  "short": "MRqO1V54SHo"
+  "short": "MRqO1V54SHo",
+  "announced": true
  },
  {
   "id": "C-008",
@@ -118,8 +119,23 @@
   "text": "ROB RUN leads Bongo Cat at 8 AM ET on Dec 18",
   "made_at_utc": "2026-12-17T13:26Z",
   "made_from": "2026-12-17T13:00:00+00:00",
+  "result": "W",
+  "actual": {
+   "4262460": 228556,
+   "3419430": 205426
+  },
+  "short": "KJLRWiIM4Uw"
+ },
+ {
+  "id": "C-009",
+  "leader": 2868840,
+  "trailer": 252490,
+  "deadline_utc": "2026-12-19T13:00Z",
+  "text": "Slay the Spire 2 leads Rust at 8 AM ET on Dec 19",
+  "made_at_utc": "2026-12-18T13:26Z",
+  "made_from": "2026-12-18T13:00:00+00:00",
   "result": "OPEN",
   "actual": null,
-  "short": "KJLRWiIM4Uw"
+  "short": "u0rz4BI2KU4"
  }
 ]
