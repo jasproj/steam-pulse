@@ -156,7 +156,8 @@
    "252490": 87678,
    "2868840": 84403
   },
-  "short": "tfqHy8jJJ_w"
+  "short": "tfqHy8jJJ_w",
+  "announced": true
  },
  {
   "id": "C-011",
@@ -166,8 +167,23 @@
   "text": "Rust leads Slay the Spire 2 at 4 AM ET on Dec 21",
   "made_at_utc": "2026-12-20T13:26Z",
   "made_from": "2026-12-20T09:00:00+00:00",
+  "result": "L",
+  "actual": {
+   "252490": 62764,
+   "2868840": 64814
+  },
+  "short": "PJz1pC5iSiE"
+ },
+ {
+  "id": "C-012",
+  "leader": 2868840,
+  "trailer": 236390,
+  "deadline_utc": "2026-12-22T23:00Z",
+  "text": "Slay the Spire 2 leads War Thunder at 6 PM ET on Dec 22",
+  "made_at_utc": "2026-12-21T13:26Z",
+  "made_from": "2026-12-20T23:00:00+00:00",
   "result": "OPEN",
   "actual": null,
-  "short": "PJz1pC5iSiE"
+  "short": "po-NdiI776o"
  }
 ]
