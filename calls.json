@@ -172,7 +172,8 @@
    "252490": 62764,
    "2868840": 64814
   },
-  "short": "PJz1pC5iSiE"
+  "short": "PJz1pC5iSiE",
+  "announced": true
  },
  {
   "id": "C-012",
@@ -185,5 +186,17 @@
   "result": "OPEN",
   "actual": null,
   "short": "po-NdiI776o"
+ },
+ {
+  "id": "C-013",
+  "leader": 3419430,
+  "trailer": 4262460,
+  "deadline_utc": "2026-12-23T11:00Z",
+  "text": "Bongo Cat leads ROB RUN at 6 AM ET on Dec 23",
+  "made_at_utc": "2026-12-22T13:26Z",
+  "made_from": "2026-12-22T11:00:00+00:00",
+  "result": "OPEN",
+  "actual": null,
+  "short": "Erbn3AQkkxY"
  }
 ]
