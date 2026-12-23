@@ -176,6 +176,7 @@ jobs:
         env:
           ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
         run: |
+          if [ -f PAUSED ]; then echo "PAUSED: $(cat PAUSED)"; exit 0; fi
           # one auto Short per ET day: cron fires late/twice and loop.yml also dispatches
           git pull -q --rebase origin main || git pull -q origin main  # queued runs checked out a stale uploads.json -> double post Dec 9
           TODAY=$(TZ=America/New_York date +%F)
