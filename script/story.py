@@ -11,7 +11,7 @@ import sys
 from datetime import datetime, timezone
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "render"))
-from chart import fmt, game_name, load_series  # noqa: E402
+from chart import day_peaks, fmt, game_name, load_series  # noqa: E402
 
 BANNED = ("scam", "lied", "fraud", "dead game", "because")  # QA gate: no intent/causal claims
 
@@ -33,14 +33,18 @@ def facts(appid, days):
     # Compare daily peaks, not single hours: every game swings 40-60% between its daily high and low,
     # so hour-vs-hour comparisons would invent "crashes". first/last = peak of first/last 24h.
     now = xs[-1]
-    first = max(y for x, y in zip(xs, ys) if (x - xs[0]).total_seconds() < 86400)
-    last = max(y for x, y in zip(xs, ys) if (now - x).total_seconds() < 86400)
+    dp = day_peaks(xs, ys)
+    if len(dp) < 3:
+        raise SystemExit(f"need >=3 complete days for {appid}")
+    first, last = dp[0][1], dp[-1][1]
+    peak = max(v for _, v in dp)
+    pi = ys.index(peak)
     return {
         "appid": appid, "name": game_name(appid), "peak": peak, "last": last, "first": first,
         "low": min(ys), "peak_ts": xs[pi].strftime("%Y-%m-%dT%H:00Z"), "last_ts": now.strftime("%Y-%m-%dT%H:00Z"),
         "days_since_peak": max(1, round((now - xs[pi]).total_seconds() / 86400)),
         "now_players": ys[-1],
-        "window_days": max(1, round((now - xs[0]).total_seconds() / 86400)),
+        "window_days": len(dp) - 1,
         "change_from_peak_pct": round((last - peak) / peak * 100, 1) if peak else 0.0,
         "change_window_pct": round((last - first) / first * 100, 1) if first else 0.0,
         "points": len(xs),
@@ -60,7 +64,7 @@ def build(f):
         hook = f"{n} lost {drop:.0f}% of its players in {d} days"
         card = f"-{drop:.0f}% in {d} days"
         vo = (f"{n} peaked at {spoken(f['peak'])} players on Steam {d} days ago. "
-              f"Today's peak? {spoken(f['last'])}. "
+              f"Yesterday's peak? {spoken(f['last'])}. "
               f"That's {drop:.0f} percent gone." + ending("Comeback, or is it over?", n))
     elif f["change_window_pct"] >= 50:
         kind = "surge"
@@ -117,14 +121,16 @@ def build_plan(plan, days):
         hook = f"{f['name']} went from {fmt(f['peak'])} to {fmt(f['last'])} players"
         card = f"{drop:.0f}% gone"
         vo = (f"{spoken(f['peak'])} players. That was {f['name']} on Steam {f['days_since_peak']} days ago. "
-              f"Today's peak? {spoken(f['last'])}." + ending("Dead, or just resting?", f['name']))
+              f"Yesterday's peak? {spoken(f['last'])}." + ending("Dead, or just resting?", f['name']))
         F = f
     elif fmt_ == "h2h":
         a, b = facts(ids[0], days), facts(ids[1], days)
+        if not (a["last"] > b["last"] and a["first"] < b["first"]):  # fact-check: claim must match the numbers
+            raise SystemExit(f"h2h claim fails: {a['name']} {a['first']}->{a['last']} vs {b['name']} {b['first']}->{b['last']}")
         hook = f"{a['name']} just passed {b['name']} on Steam"
         card = f"Lead changed in {a['window_days']} days"
         vo = (f"{a['window_days']} days ago, {b['name']} had more players on Steam than {a['name']}. "
-              f"Not anymore. Today's peaks: {spoken(a['last'])} to {spoken(b['last'])}. "
+              f"Not anymore. Yesterday's peaks: {spoken(a['last'])} to {spoken(b['last'])}. "
               "" + ending("Which side are you on?", a['name'] + " or " + b['name']))
         F = {"a": a, "b": b, "appid": a["appid"], "last_ts": a["last_ts"]}
     elif fmt_ == "race":

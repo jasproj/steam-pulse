@@ -87,6 +87,27 @@ def _raw_name(appid):
     return f"App {appid}"
 
 
+DATA_START = "2026-12-08"  # first full-coverage day
+
+
+def day_peaks(xs, ys, min_hours=20):
+    """[(date, peak)] for complete UTC days only (>= min_hours readings, not today, >= DATA_START).
+    Every claim, counter and label uses these so the screen can't contradict the script."""
+    from collections import defaultdict
+    d, n = defaultdict(int), defaultdict(int)
+    for x, y in zip(xs, ys):
+        k = x.strftime("%Y-%m-%d")
+        d[k] = max(d[k], y)
+        n[k] += 1
+    today = datetime.now(timezone.utc).strftime("%Y-%m-%d")
+    return [(k, d[k]) for k in sorted(d) if n[k] >= min_hours and k != today and k >= DATA_START]
+
+
+def last_peak(xs, ys):
+    dp = day_peaks(xs, ys)
+    return dp[-1][1] if dp else max(ys)
+
+
 def load_series(appid, days):
     since = datetime.now(timezone.utc) - timedelta(days=days)
     pts = {}
@@ -113,7 +134,7 @@ def render(appid, days, headline, out, png, seconds=SECONDS):
     name = game_name(appid)
     peak = max(ys)
     peak_i = ys.index(peak)
-    last = max(y for x, y in zip(xs, ys) if (xs[-1] - x).total_seconds() < 86400)  # today's peak (matches VO)
+    last = last_peak(xs, ys)  # yesterday's complete-day peak (matches VO)
     change = (last - peak) / peak * 100 if peak else 0
     if not headline:
         headline = f"Down {abs(change):.0f}% from peak" if change <= -10 else f"{fmt(last)} playing right now"
@@ -151,7 +172,7 @@ def render(appid, days, headline, out, png, seconds=SECONDS):
         dot.set_offsets([[mdates.date2num(xs[n - 1]), ys[n - 1]]])
         done = n >= len(xs)
         counter.set_text(fmt(last if done else ys[n - 1]))
-        sub.set_text("today's peak on Steam" if done else "players on Steam")
+        sub.set_text("yesterday's peak on Steam" if done else "players on Steam")
         peak_mark.set_text(f"peak {fmt(peak)}" if n > peak_i else "")
         return line, dot, counter, peak_mark, sub
 

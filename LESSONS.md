@@ -67,3 +67,4 @@ Read this before changing anything visual or scripted. Each line came from a rea
 - Worse: nobody checked stats daily. Fix: daily stats check + auto-pause rule (<35% avg viewed 2 days running).
 - Data trap: Dec 5-6 showed many unrelated games jumping 10x (PoE 2 14K->570K). Stories now use complete days from Dec 8 on, and skip any game with a 3x day-over-day jump.
 - Reset: big games only (50K+ peak), 7-day cooldown per game, no non-games, clean names, brighter footage.
+- Dec 23 sample caught a contradiction: claim "Palworld passed CoD" (yesterday's complete-day peaks) vs on-screen counters from a partial today (CoD ahead). Now every claim, counter and label uses yesterday's complete-day peaks, and h2h aborts if the numbers don't back the claim.

@@ -19,7 +19,7 @@ import matplotlib.dates as mdates  # noqa: E402
 import matplotlib.pyplot as plt  # noqa: E402
 from matplotlib import animation  # noqa: E402
 
-from chart import DPI, FPS, H, W, fmt, game_name, load_series, outline  # noqa: E402
+from chart import DPI, FPS, H, W, fmt, game_name, last_peak, load_series, outline  # noqa: E402
 
 PALETTES = [  # bg, fg, muted, a, b, grid
     ("#0d1117", "#f0f6fc", "#8b949e", "#58a6ff", "#ff6b6b", "#21262d"),
@@ -144,9 +144,9 @@ def render_h2h(a, b, days, card, out, seconds):
         i, j = max(2, int(len(xa) * t)), max(2, int(len(xb) * t))
         la.set_data(xa[:i], ya[:i])
         lb.set_data(xb[:j], yb[:j])
-        if t >= 1:  # end on today's peaks (matches VO)
-            ca.set_text(fmt(max(y for x, y in zip(xa, ya) if (xa[-1] - x).total_seconds() < 86400)))
-            cb.set_text(fmt(max(y for x, y in zip(xb, yb) if (xb[-1] - x).total_seconds() < 86400)))
+        if t >= 1:  # end on yesterday's complete-day peaks (matches VO)
+            ca.set_text(fmt(last_peak(xa, ya)))
+            cb.set_text(fmt(last_peak(xb, yb)))
         else:
             ca.set_text(fmt(ya[i - 1]))
             cb.set_text(fmt(yb[j - 1]))
@@ -161,13 +161,13 @@ def render_ghost(appid, days, card, out, seconds):
     if len(xs) < 2:
         raise SystemExit("ghost needs data")
     peak = max(ys)
-    last = max(y for x, y in zip(xs, ys) if (xs[-1] - x).total_seconds() < 86400)  # today's peak (matches VO)
+    last = last_peak(xs, ys)  # yesterday's complete-day peak (matches VO)
     name = game_name(appid)
     fig = _fig(pal)
     fig.text(0.5, 0.83, name, color=pal[1], fontsize=30, weight="bold", ha="center")
     fig.text(0.5, 0.79, card, color=pal[4], fontsize=24, weight="bold", ha="center")
     big = fig.text(0.5, 0.60, "", color=pal[1], fontsize=110, weight="bold", ha="center")
-    fig.text(0.5, 0.56, "players on Steam (today's peak)", color=pal[2], fontsize=20, ha="center")
+    fig.text(0.5, 0.56, "players on Steam (yesterday's peak)", color=pal[2], fontsize=20, ha="center")
     pk = fig.text(0.5, 0.71, f"peak {fmt(peak)}", color=pal[2], fontsize=20, ha="center")
     _source(fig, pal)
     ax = fig.add_axes([0.15, 0.24, 0.62, 0.20], facecolor=pal[0])
