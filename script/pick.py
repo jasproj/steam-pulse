@@ -122,12 +122,16 @@ def candidates(days):
 
 def pick(days):
     h = history()
+    cs = candidates(days)
+    names = json.load(open(os.path.join(ROOT, "names.json"))) if os.path.exists(os.path.join(ROOT, "names.json")) else {}
+    for c in cs[:10]:  # audit trail in the run log
+        print("CANDIDATE", c["format"], [(names.get(str(a), a), fanbase(a)) for a in c["appids"][:2]], round(c["score"]))
     last_fmt = h[-1]["format"] if h else None
     cutoff = (datetime.now(timezone.utc).date().toordinal() - COOLDOWN_DAYS)
     recent_games = {a for p in h if datetime.strptime(p["date"], "%Y-%m-%d").toordinal() > cutoff for a in p["appids"]}
     window = [p["format"] for p in h[-6:]]
     overdue = [f for f in FORMATS if len(h) >= 6 and f not in window]
-    for c in candidates(days):
+    for c in cs:
         if c["format"] == last_fmt:
             continue
         if overdue and c["format"] not in overdue:
