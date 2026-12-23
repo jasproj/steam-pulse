@@ -61,3 +61,9 @@ Read this before changing anything visual or scripted. Each line came from a rea
 - New: hourly rivalries (PHOTO FINISH / 8 AM TAKEOVER) from adjacent-hour lead changes; times always "at X ET".
 - Calls ledger (calls.json): call logged only after upload; graded W/L/VOID on the deadline snapshot; record starts 0-0.
 - Gap < 5,000 = "photo finish, not a win". No causes, no regions.
+
+## 22. Rivalry format failed; ran 2 weeks unchecked (Dec 10-23)
+- Hourly rivalries: 12-472 views, 15% avg viewed, 0 subs. Obscure games (Bongo Cat, ROB RUN), same pairs, tiny gaps, 4 AM calls, "A M" in captions, cut-off names, dark footage.
+- Worse: nobody checked stats daily. Fix: daily stats check + auto-pause rule (<35% avg viewed 2 days running).
+- Data trap: Dec 5-6 showed many unrelated games jumping 10x (PoE 2 14K->570K). Stories now use complete days from Dec 8 on, and skip any game with a 3x day-over-day jump.
+- Reset: big games only (50K+ peak), 7-day cooldown per game, no non-games, clean names, brighter footage.

@@ -125,12 +125,9 @@ def main():
             plan, s = snapshot()
         else:
             try:
-                if a.auto:
-                    try:
-                        plan, s, st = duel()  # rivalries first (panel round 3)
-                    except SystemExit:
-                        plan = pick(a.days)
-                        s = build_plan(plan, a.days)
+                if a.auto:  # Dec 23: hourly rivalries paused (15% avg viewed); big-game stories only
+                    plan = pick(a.days)
+                    s = build_plan(plan, a.days)
                 else:
                     plan = {"format": "line", "appids": [a.appid]}
                     s = build_plan(plan, a.days)

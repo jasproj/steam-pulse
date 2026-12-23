@@ -1,3 +1,4 @@
+import re
 #!/usr/bin/env python3
 """Render a vertical (1080x1920) animated player-count chart for one Steam app.
 
@@ -42,7 +43,28 @@ BG, FG, MUTED, LINE, ACCENT = "#0d1117", "#f0f6fc", "#8b949e", "#58a6ff", "#ff6b
 UA = "steam-pulse/1.0 (+https://github.com/jasproj/steam-pulse)"
 
 
+SHORT = {"PUBG: BATTLEGROUNDS": "PUBG", "Grand Theft Auto V Enhanced": "GTA V", "Grand Theft Auto V Legacy": "GTA V",
+         "Counter-Strike 2": "Counter-Strike 2", "Tom Clancy's Rainbow Six Siege": "Rainbow Six Siege",
+         "Call of Duty®": "Call of Duty", "Hollow Knight: Silksong": "Silksong"}
+
+
+def clean_name(n):
+    """Display name: no ™/®, known long names shortened, never cut mid-word."""
+    n = re.sub(r"[™®©]", "", n).strip()
+    n = SHORT.get(n, n)
+    n = re.sub(r"^Tom Clancy.s ", "", n)
+    if len(n) > 24:  # cut at a word boundary / before a subtitle
+        n = n.split(":")[0].strip()
+        if len(n) > 24:
+            n = n[:24].rsplit(" ", 1)[0]
+    return n
+
+
 def game_name(appid):
+    return clean_name(_raw_name(appid))
+
+
+def _raw_name(appid):
     names = json.load(open(NAMES)) if os.path.exists(NAMES) else {}
     if str(appid) in names:
         return names[str(appid)]

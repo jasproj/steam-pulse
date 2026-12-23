@@ -101,7 +101,7 @@ def render_race(appids, days, card, out, seconds, top=8):
         for i, a in enumerate(rank):
             inside = v[a] >= mx * 0.55
             x, c, ha = (mx * 0.02, pal[0], "left") if inside else (v[a] + mx * 0.02, pal[1], "left")
-            ax.text(x, i - 0.12, names[a][:22], color=c, fontsize=15, weight="bold", va="center", ha=ha)
+            ax.text(x, i - 0.12, names[a], color=c, fontsize=15, weight="bold", va="center", ha=ha)
             ax.text(x, i + 0.22, fmt(int(v[a])), color=c, fontsize=12, va="center", ha=ha)
         ax.axis("off")
         day_lbl.set_text(d.strftime("%b %d"))
@@ -164,7 +164,7 @@ def render_ghost(appid, days, card, out, seconds):
     last = max(y for x, y in zip(xs, ys) if (xs[-1] - x).total_seconds() < 86400)  # today's peak (matches VO)
     name = game_name(appid)
     fig = _fig(pal)
-    fig.text(0.5, 0.83, name[:28], color=pal[1], fontsize=30, weight="bold", ha="center")
+    fig.text(0.5, 0.83, name, color=pal[1], fontsize=30, weight="bold", ha="center")
     fig.text(0.5, 0.79, card, color=pal[4], fontsize=24, weight="bold", ha="center")
     big = fig.text(0.5, 0.60, "", color=pal[1], fontsize=110, weight="bold", ha="center")
     fig.text(0.5, 0.56, "players on Steam (today's peak)", color=pal[2], fontsize=20, ha="center")
@@ -239,7 +239,7 @@ def render_snapshot(appids, card, out, seconds, top=8, reveal=None):
                 continue
             x, c = mx * 0.02, "white"
             fx = [patheffects.withStroke(linewidth=4, foreground="black")]
-            ax.text(x, i - 0.12, f"{i+1}. {names[a][:24]}", color=c, fontsize=15, weight="bold", va="center", path_effects=fx)
+            ax.text(x, i - 0.12, f"{i+1}. {names[a]}", color=c, fontsize=15, weight="bold", va="center", path_effects=fx)
             ax.text(x, i + 0.22, fmt(int(vals[i])), color=c, fontsize=12, va="center", path_effects=fx)
         ax.axis("off")
 
@@ -293,13 +293,13 @@ def render_duel(d, names, seg, call, rec, footer, out, seconds, cues):
         ax.set_ylim(1.5, -0.5)
         ax.set_xlim(0, mx * 1.02)
         for i, k in enumerate(order):
-            ax.text(mx * 0.02, i, f"{names[k][:22]}   {int(cur[k]):,}", color="white", fontsize=19,
+            ax.text(mx * 0.02, i, f"{names[k]}   {int(cur[k]):,}", color="white", fontsize=19,
                     weight="bold", va="center", path_effects=fx)
         ax.axis("off")
         when.set_text(lab)
         oncard = sec >= c
         gap.set_text("" if oncard else f"{g:,}")
-        gap_sub.set_text("" if oncard else f"players apart · {names[lead][:18]} ahead")
+        gap_sub.set_text("" if oncard else f"players apart · {names[lead]} ahead")
         lines = [f"THE CALL · {call['id']}", call["line1"], call["line2"], "result on this channel"] if oncard else [""] * 4
         for a, s in zip(card, lines):
             a.set_text(s)

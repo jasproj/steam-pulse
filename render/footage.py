@@ -50,8 +50,8 @@ def clip(appid, seconds, out, brightness=-0.08):
     os.makedirs(os.path.dirname(out) or ".", exist_ok=True)
     vf = ("scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,"
           f"eq=brightness={brightness}:saturation=1.15,fps=24,"
-          "drawbox=x=0:y=0:w=iw:h=ih:color=black@0.32:t=fill,"
-          "drawbox=x=0:y=230:w=iw:h=1420:color=black@0.42:t=fill,"  # extra dim behind headers+chart: trailer text/HUD was fighting our text
+          "drawbox=x=0:y=0:w=iw:h=ih:color=black@0.18:t=fill,"
+          "drawbox=x=0:y=230:w=iw:h=1420:color=black@0.30:t=fill,"  # extra dim behind headers+chart: trailer text/HUD was fighting our text
           f"tpad=stop_mode=clone:stop_duration={seconds}")
     cmd = ["ffmpeg", "-y", "-loglevel", "error", "-ss", str(SKIP), "-i", src, "-t", f"{seconds:.2f}",
            "-an", "-vf", vf, "-c:v", "libx264", "-preset", "veryfast", "-crf", "22", "-pix_fmt", "yuv420p", out]
