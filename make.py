@@ -63,8 +63,8 @@ def hook_lines(plan, s):
     if plan["format"] in ("race", "snapshot"):
         return ["MOST PLAYED", "ON STEAM RIGHT NOW"]
     if plan["format"] == "h2h":
-        return [f["a"]["name"][:18].upper(), "JUST PASSED " + f["b"]["name"][:14].upper()]
-    return [f.get("name", "")[:20].upper(), s["card"].upper()]
+        return [f["a"]["name"].upper(), "JUST PASSED " + f["b"]["name"].upper()]
+    return [f.get("name", "").upper(), s["card"].upper()]
 
 
 def main():

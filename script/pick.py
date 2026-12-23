@@ -32,6 +32,30 @@ def history():
     return json.load(open(HIST)) if os.path.exists(HIST) else []
 
 
+FANS = int(os.environ.get("MIN_REVIEWS", "50000"))
+REVIEWS = os.path.join(ROOT, "reviews.json")
+
+
+def fanbase(appid):
+    """Total Steam reviews (cached). Our proxy for 'people know and argue about this game'.
+    Dec 23: player count alone let 'Drunken Goddess Reflux' and Bongo Cat through."""
+    import urllib.request
+    cache = json.load(open(REVIEWS)) if os.path.exists(REVIEWS) else {}
+    if str(appid) in cache:
+        return cache[str(appid)]
+    try:
+        url = f"https://store.steampowered.com/appreviews/{appid}?json=1&language=all&purchase_type=all&num_per_page=0"
+        req = urllib.request.Request(url, headers={"User-Agent": "steam-pulse/1.0"})
+        with urllib.request.urlopen(req, timeout=20) as r:
+            n = json.load(r).get("query_summary", {}).get("total_reviews", 0)
+    except Exception as e:  # noqa: BLE001
+        print(f"WARN reviews {appid}: {e}")
+        return 0  # unknown = not eligible
+    cache[str(appid)] = n
+    json.dump(cache, open(REVIEWS, "w"), indent=1, sort_keys=True)
+    return n
+
+
 def daily_peaks(xs, ys, min_hours=20):
     """{date: peak} only for UTC days with >= min_hours readings (partial days made fake 3,900% surges)."""
     from collections import defaultdict
@@ -55,7 +79,7 @@ def candidates(days):
         vals = list(dp.values())
         if any(b > 3 * a or a > 3 * b for a, b in zip(vals, vals[1:])):
             continue  # 3x day-over-day jump: suspect data (Dec 5-6 showed many unrelated games x10). Skip, don't publish.
-        if len(dp) >= MIN_SPAN_DAYS and max(dp.values()) >= BIG:
+        if len(dp) >= MIN_SPAN_DAYS and max(dp.values()) >= BIG and fanbase(int(k)) >= FANS:
             peaks[int(k)] = dp
     out = []
     for a, dp in peaks.items():
