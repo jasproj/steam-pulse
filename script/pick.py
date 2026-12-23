@@ -32,7 +32,7 @@ def history():
     return json.load(open(HIST)) if os.path.exists(HIST) else []
 
 
-FANS = int(os.environ.get("MIN_REVIEWS", "50000"))
+FANS = int(os.environ.get("MIN_REVIEWS", "150000"))
 REVIEWS = os.path.join(ROOT, "reviews.json")
 
 
