@@ -44,10 +44,20 @@ def fanbase(appid):
     if str(appid) in cache:
         return cache[str(appid)]
     try:
-        url = f"https://store.steampowered.com/appreviews/{appid}?json=1&language=all&purchase_type=all&num_per_page=0"
-        req = urllib.request.Request(url, headers={"User-Agent": "steam-pulse/1.0"})
-        with urllib.request.urlopen(req, timeout=20) as r:
-            n = json.load(r).get("query_summary", {}).get("total_reviews", 0)
+        import time
+        url = f"https://store.steampowered.com/api/appdetails?appids={appid}&filters=recommendations"
+        n = None
+        for i in range(3):  # same store API that names already use; rate-limited, so retry
+            req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 steam-pulse"})
+            with urllib.request.urlopen(req, timeout=20) as r:
+                raw = r.read()
+            if raw.strip():
+                d = json.loads(raw).get(str(appid), {})
+                n = (d.get("data") or {}).get("recommendations", {}).get("total", 0) if d.get("success") else 0
+                break
+            time.sleep(2 + 2 * i)
+        if n is None:
+            raise ValueError("empty response")
     except Exception as e:  # noqa: BLE001
         print(f"WARN reviews {appid}: {e}")
         return 0  # unknown = not eligible
