@@ -183,9 +183,13 @@
   "text": "Slay the Spire 2 leads War Thunder at 6 PM ET on Dec 22",
   "made_at_utc": "2026-12-21T13:26Z",
   "made_from": "2026-12-20T23:00:00+00:00",
-  "result": "OPEN",
-  "actual": null,
-  "short": "po-NdiI776o"
+  "result": "L",
+  "actual": {
+   "2868840": 49972,
+   "236390": 53567
+  },
+  "short": "po-NdiI776o",
+  "announced": true
  },
  {
   "id": "C-013",
@@ -195,8 +199,23 @@
   "text": "Bongo Cat leads ROB RUN at 6 AM ET on Dec 23",
   "made_at_utc": "2026-12-22T13:26Z",
   "made_from": "2026-12-22T11:00:00+00:00",
+  "result": "W",
+  "actual": {
+   "3419430": 193984,
+   "4262460": 191939
+  },
+  "short": "Erbn3AQkkxY"
+ },
+ {
+  "id": "C-014",
+  "leader": 2868840,
+  "trailer": 236390,
+  "deadline_utc": "2026-12-24T13:00Z",
+  "text": "Slay the Spire 2 leads War Thunder at 8 AM ET on Dec 24",
+  "made_at_utc": "2026-12-23T13:26Z",
+  "made_from": "2026-12-23T13:00:00+00:00",
   "result": "OPEN",
   "actual": null,
-  "short": "Erbn3AQkkxY"
+  "short": "w9m7X-zziNU"
  }
 ]
