@@ -1,0 +1,57 @@
+{
+ "kind": "h2h",
+ "hook": "Rainbow Six Siege just passed GTA V on Steam",
+ "card": "Lead changed in 12 days",
+ "vo": "12 days ago, GTA V had more players on Steam than Rainbow Six Siege. Not anymore. Yesterday's peaks: 90 thousand to 84 thousand.  Which side are you on? Send this to someone who plays Rainbow Six Siege or GTA V. Follow for daily Steam numbers.",
+ "title": "Rainbow Six Siege just passed GTA V on Steam #shorts #steam #gaming",
+ "description": "Steam concurrent players, logged hourly from the official Steam API. Data through 2026-12-23T18:00Z UTC. Counts are Steam only, not other platforms.",
+ "facts": {
+  "a": {
+   "appid": 359550,
+   "name": "Rainbow Six Siege",
+   "peak": 94913,
+   "last": 90427,
+   "first": 76548,
+   "low": 0,
+   "peak_ts": "2026-12-13T20:00Z",
+   "last_ts": "2026-12-23T18:00Z",
+   "days_since_peak": 10,
+   "now_players": 72762,
+   "window_days": 12,
+   "change_from_peak_pct": -4.7,
+   "change_window_pct": 18.1,
+   "points": 332
+  },
+  "b": {
+   "appid": 3240220,
+   "name": "GTA V",
+   "peak": 116415,
+   "last": 83626,
+   "first": 102432,
+   "low": 0,
+   "peak_ts": "2026-12-12T14:00Z",
+   "last_ts": "2026-12-23T18:00Z",
+   "days_since_peak": 11,
+   "now_players": 49288,
+   "window_days": 12,
+   "change_from_peak_pct": -28.2,
+   "change_window_pct": -18.4,
+   "points": 332
+  },
+  "appid": 359550,
+  "last_ts": "2026-12-23T18:00Z"
+ },
+ "made": "2026-12-23T19:24Z",
+ "call": null,
+ "plan": {
+  "format": "h2h",
+  "appids": [
+   359550,
+   3240220
+  ],
+  "score": 59.247901622303075
+ },
+ "duration_s": 20.15,
+ "synthetic_voice": true,
+ "footage": true
+}
