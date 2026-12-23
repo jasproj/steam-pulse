@@ -112,7 +112,7 @@ def candidates(days):
                 continue
             a0, b0 = peaks[a][common[0]], peaks[b][common[0]]
             a1, b1 = peaks[a][common[-1]], peaks[b][common[-1]]
-            if (a0 - b0) * (a1 - b1) < 0 and min(a1, b1) >= BIG:
+            if (a0 - b0) * (a1 - b1) < 0 and min(a1, b1) >= BIG and max(a1, b1) >= 1.03 * min(a1, b1):  # a pass by <3% is a tie, not a story
                 lead, trail = (a, b) if a1 > b1 else (b, a)
                 out.append({"format": "h2h", "appids": [lead, trail], "score": 50 + 10 * min(a1, b1) / max(a1, b1)})
     if len(top) >= 5:

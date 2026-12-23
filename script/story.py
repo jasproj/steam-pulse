@@ -130,7 +130,7 @@ def build_plan(plan, days):
         hook = f"{a['name']} just passed {b['name']} on Steam"
         card = f"Lead changed in {a['window_days']} days"
         vo = (f"{a['window_days']} days ago, {b['name']} had more players on Steam than {a['name']}. "
-              f"Not anymore. Yesterday's peaks: {spoken(a['last'])} to {spoken(b['last'])}. "
+              f"Not anymore. Yesterday's peaks: {spoken(a['last']) if spoken(a['last']) != spoken(b['last']) else f'{a[chr(108)+chr(97)+chr(115)+chr(116)]:,}'} to {spoken(b['last']) if spoken(a['last']) != spoken(b['last']) else f'{b[chr(108)+chr(97)+chr(115)+chr(116)]:,}'}. "
               "" + ending("Which side are you on?", a['name'] + " or " + b['name']))
         F = {"a": a, "b": b, "appid": a["appid"], "last_ts": a["last_ts"]}
     elif fmt_ == "race":
