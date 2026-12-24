@@ -35,6 +35,17 @@ def ass_time(t):
     return f"{h}:{m:02d}:{t % 60:05.2f}"
 
 
+ROMAN = {"II": "Two", "III": "Three", "IV": "Four", "V": "Five", "VI": "Six", "VII": "Seven", "VIII": "Eight",
+         "IX": "Nine", "X": "Ten", "XI": "Eleven", "XII": "Twelve", "XIV": "Fourteen", "XV": "Fifteen", "XVI": "Sixteen"}
+
+
+def say(text):
+    """Text the voice reads: roman numerals after a name -> words ("GTA V" was read as "veev")."""
+    import re
+    return re.sub(r"(?<=[A-Za-z0-9] )(XVI|XIV|XV|XII|XI|VIII|VII|VI|IV|IX|III|II|X|V)\b(?![.'-]\w)",
+                  lambda m: ROMAN[m.group(1)], text)
+
+
 def write_ass(words, path, y=650, hook=None, hook_s=2.6, hook_y=900):
     head = ("[Script Info]\nScriptType: v4.00+\nPlayResX: 1080\nPlayResY: 1920\n\n[V4+ Styles]\n"
             "Format: Name, Fontname, Fontsize, PrimaryColour, OutlineColour, BackColour, Bold, BorderStyle, Outline, Shadow, Alignment, MarginV\n"
@@ -141,7 +152,7 @@ def main():
         return
     out = os.path.join(ROOT, "out", f"{plan['format']}-{plan['appids'][0]}")
     os.makedirs(out, exist_ok=True)
-    words = voice(s["vo"], f"{out}/vo.mp3", fake=a.fake_voice)
+    words = voice(say(s["vo"]), f"{out}/vo.mp3", fake=a.fake_voice)
     dur = words[-1]["e"] + 1.2
     ids, v = plan["appids"], f"{out}/chart.mp4"
     if plan["format"] == "duel":
