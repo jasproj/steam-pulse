@@ -214,8 +214,11 @@
   "text": "Slay the Spire 2 leads War Thunder at 8 AM ET on Dec 24",
   "made_at_utc": "2026-12-23T13:26Z",
   "made_from": "2026-12-23T13:00:00+00:00",
-  "result": "OPEN",
-  "actual": null,
+  "result": "L",
+  "actual": {
+   "2868840": 109077,
+   "236390": 109988
+  },
   "short": "w9m7X-zziNU"
  }
 ]
